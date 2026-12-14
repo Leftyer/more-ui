@@ -222,7 +222,7 @@ export type ExportSaveParam = ExportBaseParam & { exportAndSaveFn: (req: ExportR
 const DEFAULT_SHEET = 'Sheet1';
 
 /** 下载 URL 回收延迟 by:Leftyer dt:2024-08-06 */
-const DOWNLOAD_REVOKE_DELAY_MS = 5000;
+export const DOWNLOAD_REVOKE_DELAY_MS = 5000;
 
 /** 解析二进制数据 by:Leftyer dt:2024-08-06 */
 const parseBinary = (raw: unknown): Uint8Array => {

@@ -55,7 +55,9 @@ export const jsonStorage = {
     /** 读取并解析 JSON by:Leftyer dt:2024-08-06 */
     get: <V>(key: string, fallback: V): V => { try { return JSON.parse(localStorage.getItem(key) ?? 'null') ?? fallback; } catch { return fallback; } },
     /** 序列化并写入 by:Leftyer dt:2024-08-06 */
-    set: (key: string, value: unknown): void => { try { localStorage.setItem(key, JSON.stringify(value)); } catch (error) { console.error('[storage] 本地写入失败', error); message.error('本地存储写入失败，内容未保存'); } }
+    set: (key: string, value: unknown): void => { try { localStorage.setItem(key, JSON.stringify(value)); } catch (error) { console.error('[storage] 本地写入失败', error); message.error('本地存储写入失败，内容未保存'); } },
+    /** 删除键 by:Leftyer dt:2024-08-06 */
+    remove: (key: string): void => { try { localStorage.removeItem(key); } catch (error) { console.error('[storage] 本地删除失败', error); } }
 };
 
 /** 本地列表存储接口 by:Leftyer dt:2024-08-06 */
@@ -66,6 +68,10 @@ export interface LocalListStore<T> {
     write(items: T[]): void;
     /** 按条件删除并返回剩余列表 by:Leftyer dt:2024-08-06 */
     remove(predicate: (item: T) => boolean): T[];
+    /** 置顶写入：按 uniqueBy 去重并截断到 max，返回新列表 by:Leftyer dt:2024-08-06 */
+    unshift(item: T, opts?: { uniqueBy?: keyof T | ((t: T) => unknown); max?: number }): T[];
+    /** 清空存储 by:Leftyer dt:2024-08-06 */
+    clear(): void;
 }
 
 /** 创建本地列表存储，键可延迟解析 by:Leftyer dt:2024-08-06 */
@@ -76,7 +82,14 @@ export const createListStore = <T,>(key: string | (() => string)): LocalListStor
     const read = (): T[] => { const value = jsonStorage.get<unknown>(resolveKey(), []); return Array.isArray(value) ? (value as T[]) : []; };
     /** 写入列表 by:Leftyer dt:2024-08-06 */
     const write = (items: T[]): void => jsonStorage.set(resolveKey(), items);
-    return { read, write, remove: predicate => { const next = read().filter(item => !predicate(item)); write(next); return next; } };
+    /** 取去重键 by:Leftyer dt:2024-08-06 */
+    const keyOf = (item: T, uniqueBy?: keyof T | ((t: T) => unknown)): unknown => (typeof uniqueBy === 'function' ? uniqueBy(item) : uniqueBy === undefined ? item : item[uniqueBy]);
+    return {
+        read, write,
+        remove: predicate => { const next = read().filter(item => !predicate(item)); write(next); return next; },
+        unshift: (item, { uniqueBy, max } = {}) => { const k = keyOf(item, uniqueBy); const next = [item, ...read().filter(t => keyOf(t, uniqueBy) !== k)].slice(0, max ?? Infinity); write(next); return next; },
+        clear: () => jsonStorage.remove(resolveKey())
+    };
 };
 
 /** 登录账号本地存储键与存储工厂 by:Leftyer dt:2024-08-06 */
