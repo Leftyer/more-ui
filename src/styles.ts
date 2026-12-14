@@ -56,6 +56,7 @@ export const ViewStyle = {
 
     /** ===================== 4. 标签栏 ===================== by:Leftyer dt:2024-08-06 */
     tabLabel: { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '0 4px', height: '100%', boxSizing: 'border-box' },
+    tabIconColor: (color?: string): CSSProperties => (color ? { color } : {}),
     contextMenu: (x: number, y: number): CSSProperties => ({ position: 'fixed', top: y, left: x, background: C.WHITE, border: `1px solid ${C.BORDER_GRAY}`, borderRadius: 6, boxShadow: '0 2px 8px rgba(0,0,0,0.15)', zIndex: 9999, padding: '4px 0', minWidth: 120 }),
     contextMenuItem: contextMenuItemBase,
     contextMenuItemHover: { ...contextMenuItemBase, backgroundColor: C.HOVER_BG },

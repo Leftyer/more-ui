@@ -14,6 +14,7 @@ export * from './store/auth.js';
 export { default as AppErrorBoundary } from './components/AppErrorBoundary.js';
 export { ActivityTopPlugin, ActivityBottomPlugin, MenuSiderPlugin } from './components/ActivityBarPlugin.js';
 export { default as TabBarPlugin } from './components/TabBarPlugin.js';
+export { TabContextMenu, TabLabel, openTabMenu, type TabContextMenuState } from './components/TabBarPlugin.js';
 export { default as KitViewLayout } from './components/Layout/KitViewLayout.js';
 export { default as HeaderLayout, type HeaderUser } from './components/Layout/HeaderLayout.js';
 export { default as UpgradeVersionPlugin } from './components/UpgradeVersionPlugin.js';
