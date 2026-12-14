@@ -20,7 +20,7 @@ const descLabelBase: CSSProperties = { width: 90, fontWeight: 500 };
 const upgradeVersionValueBase: CSSProperties = { fontSize: 16, fontWeight: 600, color: C.TXT_MAIN };
 
 /** 样式表中允许的条目 by:Leftyer dt:2024-08-06 */
-type StyleEntry = CSSProperties | ((...args: never[]) => unknown);
+type StyleEntry = CSSProperties | ((...args: never[]) => unknown) | { placement: 'right' };
 
 /** 页面级样式集合 by:Leftyer dt:2024-08-06 */
 export const ViewStyle = {
@@ -263,7 +263,32 @@ export const ViewStyle = {
     toolStatLabel: { fontSize: 11, color: C.TXT_SEC },
     toolStatValue: { fontSize: 16, fontWeight: 600, color: C.TXT_MAIN, marginTop: 2 },
     toolScrollBox: { maxHeight: 360, overflow: 'auto', padding: 12, background: C.BG_SOFT, borderRadius: 6, border: `1px solid ${C.BORDER_LIGHT}` },
-    toolQrBox: { display: 'flex', justifyContent: 'center', padding: 16 }
+    toolQrBox: { display: 'flex', justifyContent: 'center', padding: 16 },
+
+    /** ===================== 配置页 / 设置页 / 角色权限补充件 ===================== by:Leftyer dt:2026-12-14 */
+    configRoot: { display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, background: C.MAIN_BG, overflow: 'hidden' },
+    configHeader: { padding: '0 16px', height: 36, background: C.WHITE, borderBottom: `1px solid ${C.BORDER_LIGHT}`, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 },
+    configHeaderLeft: { display: 'flex', alignItems: 'center', gap: 8 },
+    configHeaderRight: { display: 'flex', alignItems: 'center', gap: 24 },
+    configHeaderText: { fontSize: 12 },
+    configInner: { maxWidth: 1080, margin: '0 auto' },
+    configBody: { padding: '24px', flex: 1, overflowY: 'auto' },
+    configForm: (loading: boolean): CSSProperties => ({ display: loading ? 'none' : 'block' }),
+    configLoading: { padding: 100, textAlign: 'center' },
+    settingSiderRoot: { padding: '8px 0' },
+    settingMenu: { borderRight: 0, background: C.TRANSPARENT },
+    navIcon: (active: boolean): CSSProperties => ({ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 4, width: 48, height: 48, margin: '6px auto', borderRadius: 10, boxSizing: 'border-box', cursor: 'pointer', transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)', backgroundColor: active ? C.WHITE : C.TRANSPARENT, color: active ? C.PRIMARY : C.TXT_MAIN, fontWeight: active ? 800 : 'normal', boxShadow: active ? '0 4px 12px rgba(22, 119, 255, 0.15)' : 'none', border: active ? '1px solid rgba(22, 119, 255, 0.1)' : '1px solid transparent' }),
+    roleCard: { marginBottom: 16, borderRadius: 8, boxShadow: '0 2px 8px rgba(0,0,0,0.04)', border: '1px solid #f0f0f0' },
+    roleCardHeader: { display: 'flex', alignItems: 'center', marginBottom: 12 },
+    roleCardBodyPadding: { padding: '16px 20px' },
+    roleCardItem: { marginBottom: 0 },
+    iconBox: { display: 'flex', padding: 12, alignItems: 'center', justifyContent: 'center' },
+    iconLabel: { fontSize: 11, lineHeight: 1.2, textAlign: 'center', whiteSpace: 'nowrap', maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', fontWeight: 500 },
+    descLabel: descLabelBase,
+    marginTop12: { marginTop: 12 },
+    marginZero: { margin: 0 },
+    progressMargin: { marginBottom: 16 },
+    tooltipRight: { placement: 'right' as const }
 } satisfies Record<string, StyleEntry>;
 
 /** 右侧 Tooltip 定位参数 by:Leftyer dt:2024-08-06 */
