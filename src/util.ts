@@ -14,7 +14,7 @@ export type Rec<T, K extends keyof T> = Pick<T, Extract<K, 'id'>> & Partial<Pick
 /** ===================== 1. 领域模型 ===================== by:Leftyer dt:2024-08-06 */
 
 /** Tab 项定义 by:Leftyer dt:2024-08-06 */
-export interface GlobalTabItem { key: string; label: string; iconName?: string; closable?: boolean; }
+export interface GlobalTabItem { key: string; label: string; icon?: ReactNode; iconColor?: string; iconName?: string; closable?: boolean; }
 
 /** 当前组织 by:Leftyer dt:2024-08-06 */
 export interface CurrentOrg { orgId: string; orgName: string; }
