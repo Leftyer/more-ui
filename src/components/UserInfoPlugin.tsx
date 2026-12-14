@@ -9,41 +9,41 @@ import { ViewStyle } from '../styles.js';
 import { useAvatar } from '../store/globalState.js';
 import { transport } from '../transport.js';
 
-/** 个人信息用户契约 */
+/** 个人信息用户契约 by:Leftyer dt:2024-08-06 */
 export interface UserInfoUser { id?: string; accountNo?: string; phone?: string; wkNo?: string; avatar?: string; accountType?: number; isActive?: number; ctime?: string; utime?: string; orgNames?: string[]; roleNames?: string[]; remark?: string; }
 
-/** 个人信息弹窗参数 */
+/** 个人信息弹窗参数 by:Leftyer dt:2024-08-06 */
 interface UserInfoPluginProps {
-    /** 弹窗打开开关 */
+    /** 弹窗打开开关 by:Leftyer dt:2024-08-06 */
     open: boolean;
     onClose: () => void;
     user: UserInfoUser;
-    /** 头像变更后回调，由宿主写回登录缓存 */
+    /** 头像变更后回调，由宿主写回登录缓存 by:Leftyer dt:2024-08-06 */
     onAvatarChange?: (path: string) => void;
 }
 
-/** 主组件 */
+/** 主组件 by:Leftyer dt:2024-08-06 */
 export default function UserInfoPlugin({ open, onClose, user, onAvatarChange }: UserInfoPluginProps): ReactNode {
-    /** 头像上传中 */
+    /** 头像上传中 by:Leftyer dt:2024-08-06 */
     const [uploading, setUploading] = useState(false);
 
-    /** 头像悬停遮罩 */
+    /** 头像悬停遮罩 by:Leftyer dt:2024-08-06 */
     const [hover, setHover] = useState(false);
 
-    /** 头像 base64 */
+    /** 头像 base64 by:Leftyer dt:2024-08-06 */
     const { avatarSrc, setAvatarSrc } = useAvatar(user.avatar, open);
 
-    /** 上传前校验 */
+    /** 上传前校验 by:Leftyer dt:2024-08-06 */
     const beforeUpload = (file: File) => { const error = validateAvatar(file); if (error) { message.warning(error); return false; } return true; };
 
-    /** 头像上传 */
+    /** 头像上传 by:Leftyer dt:2024-08-06 */
     const handleUpload = async (file: File) => {
         if (!user.id) { message.error('用户信息缺失，无法上传头像'); return false; } setUploading(true); try {
             const upAvatar = transport().upAvatar;
             if (!upAvatar) throw new Error('当前端未接入头像上传');
             const res = await upAvatar(user.id, await readFileAsBase64(file), avatarExt(file));
             if (res?.code !== 1) { message.error(res?.message ?? '头像上传失败'); return; }
-            /** 新头像文件名 */
+            /** 新头像文件名 by:Leftyer dt:2024-08-06 */
             const nextAvatar = typeof res.data === 'string' ? res.data : undefined;
             if (nextAvatar) { setAvatarSrc(await getAvatar(nextAvatar) || undefined); onAvatarChange?.(nextAvatar); }
             message.success('头像修改成功');

@@ -9,25 +9,25 @@ import { usePage, EditFooter } from '../../page.js';
 import { ViewStyle } from '../../styles.js';
 import type { ApprovalFlow, ApprovalFlowNode, ApprovalFlowQuery, ApprovalFlowViewProps, SelectOption } from '../types.js';
 
-/** 节点草稿 */
+/** 节点草稿 by:Leftyer dt:2024-08-06 */
 interface NodeDraft { nodeName: string; approverType: number; orgIds: string[]; userIds: string[]; }
 
-/** 新增节点的默认值 */
+/** 新增节点的默认值 by:Leftyer dt:2024-08-06 */
 const emptyNode = (): NodeDraft => ({ nodeName: '', approverType: 1, orgIds: [], userIds: [] });
 
-/** 主组件 */
+/** 主组件 by:Leftyer dt:2024-08-06 */
 export default function ApprovalFlowView({ can, getPage, getNodeList, save, remove, getOrgList, getUserList }: ApprovalFlowViewProps): ReactNode {
     const store = usePage<ApprovalFlow>();
     const { data, total, page, pageSize, loading, searchForm, editForm, handlePageChange, handleSearch, handleReset, loadPage, openModal: pageOpenModal, closeModal, isAdd, isEdit, saving, setSaving, modalRecord } = store;
 
-    /** 节点草稿 */
+    /** 节点草稿 by:Leftyer dt:2024-08-06 */
     const [nodes, setNodes] = useState<NodeDraft[]>([]);
 
-    /** 组织与人员下拉 */
+    /** 组织与人员下拉 by:Leftyer dt:2024-08-06 */
     const [orgOptions, setOrgOptions] = useState<SelectOption[]>([]);
     const [userOptions, setUserOptions] = useState<SelectOption[]>([]);
 
-    /** 下拉数据只拉一次 */
+    /** 下拉数据只拉一次 by:Leftyer dt:2024-08-06 */
     useEffect(() => {
         let cancelled = false;
         void (async () => {
@@ -41,16 +41,16 @@ export default function ApprovalFlowView({ can, getPage, getNodeList, save, remo
         return () => { cancelled = true; };
     }, [getOrgList, getUserList]);
 
-    /** 构建查询条件 */
+    /** 构建查询条件 by:Leftyer dt:2024-08-06 */
     const buildQuery = useCallback((): ApprovalFlowQuery => { const values = searchForm.getFieldsValue(); return queryOf<ApprovalFlowQuery>({ flowNameLike: values.keyword, bizType: values.bizType, pageIndex: page, pageSize }); }, [page, pageSize, searchForm]);
 
-    /** 加载分页列表 */
+    /** 加载分页列表 by:Leftyer dt:2024-08-06 */
     const loadData = useCallback(() => loadPage(async () => resData<{ list?: ApprovalFlow[]; total?: number }>(await getPage(buildQuery()))), [buildQuery, getPage, loadPage]);
 
-    /** 分页变化时重新加载 */
+    /** 分页变化时重新加载 by:Leftyer dt:2024-08-06 */
     useEffect(() => void loadData(), [loadData]);
 
-    /** 打开新增/编辑弹窗并载入节点 */
+    /** 打开新增/编辑弹窗并载入节点 by:Leftyer dt:2024-08-06 */
     const openEdit = async (record?: ApprovalFlow) => {
         pageOpenModal(record ? 'edit' : 'add', record, record ? undefined : { bizType: 1, flowType: 1 });
         if (!record) { setNodes([emptyNode()]); return; }
@@ -62,10 +62,10 @@ export default function ApprovalFlowView({ can, getPage, getNodeList, save, remo
         } catch (e) { failToast(e, '加载审批节点失败'); setNodes([emptyNode()]); }
     };
 
-    /** 修改节点某一字段 */
+    /** 修改节点某一字段 by:Leftyer dt:2024-08-06 */
     const patchNode = (index: number, patch: Partial<NodeDraft>) => setNodes(prev => prev.map((item, i) => (i === index ? { ...item, ...patch } : item)));
 
-    /** 保存审批链与全部节点 */
+    /** 保存审批链与全部节点 by:Leftyer dt:2024-08-06 */
     const handleSave = async () => {
         try {
             setSaving(true);
@@ -84,13 +84,13 @@ export default function ApprovalFlowView({ can, getPage, getNodeList, save, remo
         } finally { setSaving(false); }
     };
 
-    /** 单条删除 */
+    /** 单条删除 by:Leftyer dt:2024-08-06 */
     const handleDelete = async (id: string) => { try { const res = await remove(id); if (toastCode(res, '删除成功', '删除失败')) void loadData(); } catch (e) { failToast(e, '删除失败'); } };
 
-    /** 组织名映射 */
+    /** 组织名映射 by:Leftyer dt:2024-08-06 */
     const orgName = (id?: string): string => orgOptions.find(o => o.value === id)?.label ?? PLACEHOLDER.EMPTY;
 
-    /** 表格列定义 */
+    /** 表格列定义 by:Leftyer dt:2024-08-06 */
     const columns: TableProps<ApprovalFlow>['columns'] = [indexColumn(page, pageSize),
     { title: '审批链名称', dataIndex: 'flowName', align: 'center', ellipsis: true },
     { title: '业务类型', width: 130, align: 'center', render: (_, r) => renderTag(BIZ_TYPE_MAP, r.bizType) },

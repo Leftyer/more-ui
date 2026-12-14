@@ -12,87 +12,87 @@ import type { OrgInfoViewProps } from '../types.js';
 
 const { TextArea } = Input;
 
-/** 导出列定义 */
+/** 导出列定义 by:Leftyer dt:2024-08-06 */
 const exportColumns: ExportColumn[] = [{ key: 'orgCode', title: '组织编码', width: 14 }, { key: 'orgName', title: '组织名称', width: 18 }, { key: 'orgLevel', title: '层级', width: 8 }, { key: 'parentName', title: '父级', width: 20 }, { key: 'sortOrder', title: '排序', width: 8 }, { key: 'ctime', title: '创建时间', width: 24 }, { key: 'remark', title: '备注', width: 100 }];
 
-/** 平铺转树 */
+/** 平铺转树 by:Leftyer dt:2024-08-06 */
 const buildOrgTree = (list: OrgRecord[]): OrgTreeNode[] => buildTreeData(list.slice().sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0)));
 
-/** 获取父级名称 */
+/** 获取父级名称 by:Leftyer dt:2024-08-06 */
 const getParentName = (list: OrgRecord[], parentId?: string): string => list.find(item => item.id === parentId)?.orgName || PLACEHOLDER.EMPTY;
 
-/** 根据父级计算层级 */
+/** 根据父级计算层级 by:Leftyer dt:2024-08-06 */
 const calcOrgLevel = (parentId: string, list: OrgRecord[]): number => { if (!parentId) return 1; const parent = list.find(item => item.id === parentId); return parent ? (parent.orgLevel || 1) + 1 : 1; };
 
-/** 收集可展开 key */
+/** 收集可展开 key by:Leftyer dt:2024-08-06 */
 const collectExpandKeys = (nodes: OrgTreeNode[]): string[] => nodes.reduce<string[]>((acc, n) => { if (n.children?.length) { acc.push(n.id); acc.push(...collectExpandKeys(n.children)); } return acc; }, []);
 
-/** 主组件 */
+/** 主组件 by:Leftyer dt:2024-08-06 */
 export default function OrgInfoView({ can, getList, add, edit, remove, batchRemove, exportFn, exportAndSaveFn, saveFileBoxFn }: OrgInfoViewProps): ReactNode {
     const store = usePage<OrgRecord>();
     const { data: flatData, loading, selectedRowKeys, setSelectedRowKeys, modalRecord, saving, exportOpen, setExportOpen, searchForm, editForm, handleReset: pageHandleReset, openModal: pageOpenModal, closeModal, isDetail, isAdd, isEdit, loadPage } = store;
 
-    /** 组织树数据 */
+    /** 组织树数据 by:Leftyer dt:2024-08-06 */
     const treeData = useMemo(() => buildOrgTree(flatData), [flatData]);
 
-    /** 树表格展开行 keys */
+    /** 树表格展开行 keys by:Leftyer dt:2024-08-06 */
     const [expandedRowKeys, setExpandedRowKeys] = useState<Key[]>([]);
 
-    /** 是否已完成首次全展开 */
+    /** 是否已完成首次全展开 by:Leftyer dt:2024-08-06 */
     const expandedInitRef = useRef(false);
 
-    /** 前端关键词过滤词 */
+    /** 前端关键词过滤词 by:Leftyer dt:2024-08-06 */
     const [keyword, setKeyword] = useState('');
 
-    /** 上次关键词 */
+    /** 上次关键词 by:Leftyer dt:2024-08-06 */
     const lastKeywordRef = useRef('');
 
-    /** 加载组织列表 */
+    /** 加载组织列表 by:Leftyer dt:2024-08-06 */
     const loadData = useCallback(() => loadPage(async () => { const res = await getList({}); const list = res?.code === 1 && res.data ? dtoRows<OrgRecord>(res.data) : []; return { list, total: list.length }; }), [getList, loadPage]);
 
-    /** 页面初始化加载 */
+    /** 页面初始化加载 by:Leftyer dt:2024-08-06 */
     useEffect(() => void loadData(), [loadData]);
 
-    /** 顶级组织 key */
+    /** 顶级组织 key by:Leftyer dt:2024-08-06 */
     const topLevelKeys = useMemo(() => flatData.filter(item => !item.parentId).map(item => item.id), [flatData]);
 
-    /** 含子节点组织 */
+    /** 含子节点组织 by:Leftyer dt:2024-08-06 */
     const parentIdSet = useMemo(() => new Set(flatData.map(item => item.parentId).filter(Boolean)), [flatData]);
 
-    /** 首载展开顶级组织 */
+    /** 首载展开顶级组织 by:Leftyer dt:2024-08-06 */
     useEffect(() => { if (expandedInitRef.current || flatData.length === 0) return; expandedInitRef.current = true; setExpandedRowKeys(topLevelKeys); }, [flatData.length, topLevelKeys]);
 
-    /** 搜索过滤 */
+    /** 搜索过滤 by:Leftyer dt:2024-08-06 */
     const filteredData = useMemo(() => { if (!keyword) return treeData; const k = keyword.toLowerCase(); const visible = collectVisibleIds(flatData, item => (item.orgName ?? '').toLowerCase().includes(k) || (item.orgCode ?? '').toLowerCase().includes(k)); return buildOrgTree(flatData.filter(item => visible.has(item.id))); }, [treeData, flatData, keyword]);
 
-    /** 关键词变化时展开命中项 */
+    /** 关键词变化时展开命中项 by:Leftyer dt:2024-08-06 */
     useEffect(() => { if (lastKeywordRef.current === keyword) return; lastKeywordRef.current = keyword; setExpandedRowKeys(keyword ? [...topLevelKeys, ...collectExpandKeys(filteredData)] : topLevelKeys); }, [keyword, filteredData, topLevelKeys]);
 
-    /** 触发搜索 */
+    /** 触发搜索 by:Leftyer dt:2024-08-06 */
     const handleSearch = () => { setKeyword((searchForm.getFieldValue('keyword') || '').trim()); };
 
-    /** 重置筛选条件并重新加载 */
+    /** 重置筛选条件并重新加载 by:Leftyer dt:2024-08-06 */
     const handleReset = () => { setKeyword(''); setExpandedRowKeys(topLevelKeys); pageHandleReset(() => void loadData()); };
 
-    /** 打开弹窗 */
+    /** 打开弹窗 by:Leftyer dt:2024-08-06 */
     const openModal = (type: 'detail' | 'edit' | 'add', record?: OrgRecord) => pageOpenModal(type, record, type === 'add' ? { orgLevel: 1, sortOrder: 0, parentId: undefined } : type === 'edit' && record ? { parentId: record.parentId || undefined, orgLevel: calcOrgLevel(record.parentId || '', flatData) } : undefined);
 
-    /** 父级切换自动计算层级 */
+    /** 父级切换自动计算层级 by:Leftyer dt:2024-08-06 */
     const handleParentChange = (value: string | undefined) => editForm.setFieldsValue({ orgLevel: calcOrgLevel(value || '', flatData) });
 
-    /** CRUD 三件套 */
+    /** CRUD 三件套 by:Leftyer dt:2024-08-06 */
     const { handleSubmit, handleDelete, handleBatchDelete } = useCrudActions(store, { add, edit, remove, batchRemove, reload: loadData, failMsg: isAdd => (isAdd ? '新增失败' : '编辑失败') });
 
-    /** 导出数据转换 */
+    /** 导出数据转换 by:Leftyer dt:2024-08-06 */
     const fetchExportData = async (): Promise<Record<string, unknown>[]> => { try { const res = await getList(selectedRowKeys.length > 0 ? { idIn: selectedRowKeys.map(String) } : {}); const rows = dtoRows<OrgRecord>(resData(res)); const k = keyword.toLowerCase(); const list = keyword ? rows.filter(item => (item.orgName ?? '').toLowerCase().includes(k) || (item.orgCode ?? '').toLowerCase().includes(k)) : rows; const names = new Map(rows.map(item => [item.id, item.orgName] as const)); return list.map(r => ({ orgCode: r.orgCode ?? '', orgName: r.orgName ?? '', orgLevel: r.orgLevel ?? 0, parentName: r.parentId ? names.get(r.parentId) || r.parentId : PLACEHOLDER.EMPTY_TOP, sortOrder: r.sortOrder ?? 0, ctime: formatDateTime(r.ctime), remark: r.remark ?? '' })); } catch (e) { failToast(e, '导出数据拉取失败'); return []; } };
 
-    /** 父级可选树 */
+    /** 父级可选树 by:Leftyer dt:2024-08-06 */
     const parentTree = useMemo(() => { if (!isEdit || !modalRecord) return flatData; const exclude = subtreeIdsOf(treeData, modalRecord.id); return flatData.filter(item => !exclude.has(item.id)); }, [flatData, treeData, modalRecord, isEdit]);
 
-    /** TreeSelect 数据 */
+    /** TreeSelect 数据 by:Leftyer dt:2024-08-06 */
     const treeSelectData = useMemo(() => buildTreeByParent(parentTree, item => ({ title: `${item.orgName} (${item.orgCode})`, value: item.id, key: item.id })), [parentTree]);
 
-    /** 表格列定义 */
+    /** 表格列定义 by:Leftyer dt:2024-08-06 */
     const columns: TableProps<OrgRecord>['columns'] = [
         { title: '名称', dataIndex: 'orgName', width: 220, ellipsis: true, render: (text, r) => (<Space><ApartmentOutlined style={ViewStyle.iconBlue} /><span style={!r.parentId ? ViewStyle.boldText : undefined}>{text}</span>{!r.parentId && <Tag color="blue">顶级组织</Tag>}</Space>) },
         { title: '编码', dataIndex: 'orgCode', width: 120, align: 'center', ellipsis: true },

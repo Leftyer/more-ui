@@ -13,102 +13,102 @@ import type { RoleInfoViewProps } from '../types.js';
 
 const { TextArea } = Input;
 
-/** 导出列定义 */
+/** 导出列定义 by:Leftyer dt:2024-08-06 */
 const exportColumns: ExportColumn[] = [{ key: 'roleCode', title: '角色编码', width: 18 }, { key: 'roleName', title: '角色名称', width: 20 }, { key: 'sortOrder', title: '排序', width: 8 }, { key: 'ctime', title: '创建时间', width: 24 }, { key: 'remark', title: '备注', width: 100 }];
 
-/** 资源类型 */
+/** 资源类型 by:Leftyer dt:2024-08-06 */
 const RESOURCE_TYPE = { MENU: 1, BUTTON: 2, DATA: 6 } as const;
 
-/** 判定操作是否为 VIEW */
+/** 判定操作是否为 VIEW by:Leftyer dt:2024-08-06 */
 const isViewAction = (action?: PermisAction): boolean => !!action && (action.actCode || '').toUpperCase() === 'VIEW';
 
-/** 数据范围 */
+/** 数据范围 by:Leftyer dt:2024-08-06 */
 const DATA_SCOPE = { ALL: 0, CUSTOM: 1, DEPARTMENT: 2, DEPARTMENT_AND_SUB: 3, SELF: 4 } as const;
 
-/** 数据范围选项 */
+/** 数据范围选项 by:Leftyer dt:2024-08-06 */
 const DATA_SCOPE_OPTIONS = [{ label: '全部数据', value: DATA_SCOPE.ALL, desc: '可访问系统所有数据' }, { label: '本部门数据', value: DATA_SCOPE.DEPARTMENT, desc: '仅可访问所在部门数据' }, { label: '本部门及以下数据', value: DATA_SCOPE.DEPARTMENT_AND_SUB, desc: '可访问所在部门及下属部门数据' }, { label: '仅本人数据', value: DATA_SCOPE.SELF, desc: '仅可访问本人创建的数据' }, { label: '自定义数据', value: DATA_SCOPE.CUSTOM, desc: '自定义可访问的部门范围' }];
 
-/** 构造一条权限行 */
+/** 构造一条权限行 by:Leftyer dt:2024-08-06 */
 const buildRolePermis = (roleId: string, patch: Partial<RolePermisRecord>): RolePermisRecord => ({ id: '', roleId, menuId: '', resourceType: 0, actionId: '', dataScope: 0, extensions: '', ...patch });
 
-/** 解析权限 key */
+/** 解析权限 key by:Leftyer dt:2024-08-06 */
 const parseActionKey = (key: Key): { menuId: string; actionId: string } | null => { const str = key.toString(); if (!str.startsWith('a:')) return null; const parts = str.split(':'); if (parts.length !== 3) return null; return { menuId: parts[1], actionId: parts[2] }; };
 
-/** 主组件 */
+/** 主组件 by:Leftyer dt:2024-08-06 */
 export default function RoleInfoView({ can, accountType, getPage, getList, add, edit, remove, batchRemove, getCategoryList, getActionList, getPermisList, replacePermis, getOrgList, onPermisSaved, exportFn, exportAndSaveFn, saveFileBoxFn }: RoleInfoViewProps): ReactNode {
     const store = usePage<RoleRecord>();
 
-    /** 是否超管账号 */
+    /** 是否超管账号 by:Leftyer dt:2024-08-06 */
     const isRootAccount = (accountType ?? 0) === USER_TYPE_ROOT;
     const { data, total, page, pageSize, loading, selectedRowKeys, setSelectedRowKeys, modalRecord, exportOpen, setExportOpen, searchForm, editForm, handlePageChange, handleSearch, handleReset, openModal, closeModal, isDetail, isAdd, isEdit, saving, loadPage } = store;
 
-    /** 权限设置弹窗开关 */
+    /** 权限设置弹窗开关 by:Leftyer dt:2024-08-06 */
     const [permissionVisible, setPermissionVisible] = useState(false);
 
-    /** 当前编辑权限的角色 */
+    /** 当前编辑权限的角色 by:Leftyer dt:2024-08-06 */
     const [permissionRole, setPermissionRole] = useState<RoleRecord | null>(null);
 
-    /** 权限加载守卫 */
+    /** 权限加载守卫 by:Leftyer dt:2024-08-06 */
     const permissionSeqRef = useRef(0);
 
-    /** 权限树数据 */
+    /** 权限树数据 by:Leftyer dt:2024-08-06 */
     const [permissionTree, setPermissionTree] = useState<PermTreeNode[]>([]);
 
-    /** 菜单 ID → 父菜单 ID */
+    /** 菜单 ID → 父菜单 ID by:Leftyer dt:2024-08-06 */
     const parentMenuMap = useMemo(() => { const map = new Map<string, string>(); const walk = (nodes: PermTreeNode[], parentId: string) => { nodes.forEach(node => { if (node.isMenu && node.menuId) map.set(node.menuId, parentId); if (node.children) walk(node.children, node.isMenu ? node.menuId || '' : parentId); }); }; walk(permissionTree, ''); return map; }, [permissionTree]);
 
-    /** 已勾选权限 keys */
+    /** 已勾选权限 keys by:Leftyer dt:2024-08-06 */
     const [checkedKeys, setCheckedKeys] = useState<Key[]>([]);
 
-    /** 权限树展开 keys */
+    /** 权限树展开 keys by:Leftyer dt:2024-08-06 */
     const [expandedKeys, setExpandedKeys] = useState<Key[]>([]);
 
-    /** 自动展开父节点 */
+    /** 自动展开父节点 by:Leftyer dt:2024-08-06 */
     const [autoExpandParent, setAutoExpandParent] = useState(true);
 
-    /** 权限数据加载中 */
+    /** 权限数据加载中 by:Leftyer dt:2024-08-06 */
     const [permissionLoading, setPermissionLoading] = useState(false);
 
-    /** 全部操作/权限位 */
+    /** 全部操作/权限位 by:Leftyer dt:2024-08-06 */
     const [allActions, setAllActions] = useState<PermisAction[]>([]);
 
-    /** 可查看操作 id */
+    /** 可查看操作 id by:Leftyer dt:2024-08-06 */
     const viewActionIds = useMemo(() => new Set(allActions.filter(isViewAction).map(action => action.id)), [allActions]);
 
-    /** 当前选中的数据范围 */
+    /** 当前选中的数据范围 by:Leftyer dt:2024-08-06 */
     const [dataScope, setDataScope] = useState<number>(DATA_SCOPE.DEPARTMENT);
 
-    /** 自定义部门 ids */
+    /** 自定义部门 ids by:Leftyer dt:2024-08-06 */
     const [customDeptIds, setCustomDeptIds] = useState<string[]>([]);
 
-    /** 部门树数据 */
+    /** 部门树数据 by:Leftyer dt:2024-08-06 */
     const [deptTree, setDeptTree] = useState<TreeOption[]>([]);
 
-    /** 部门树加载中 */
+    /** 部门树加载中 by:Leftyer dt:2024-08-06 */
     const [deptTreeLoading, setDeptTreeLoading] = useState(false);
 
-    /** 构建查询条件 */
+    /** 构建查询条件 by:Leftyer dt:2024-08-06 */
     const buildQuery = useCallback((isExport = false): Record<string, unknown> => { const values = searchForm.getFieldsValue(); const base = { ...(values.keyword && { roleNameLike: values.keyword, roleCodeLike: values.keyword }) }; return isExport ? base : { ...base, pageIndex: page, pageSize }; }, [page, pageSize, searchForm]);
 
-    /** 加载分页列表 */
+    /** 加载分页列表 by:Leftyer dt:2024-08-06 */
     const loadData = useCallback(() => loadPage(async () => resData<{ list?: { id: string }[]; total?: number }>(await getPage(buildQuery()))), [buildQuery, getPage, loadPage]);
 
-    /** 分页变化时重新加载 */
+    /** 分页变化时重新加载 by:Leftyer dt:2024-08-06 */
     useEffect(() => void loadData(), [loadData]);
 
-    /** 触发搜索（回到第一页） */
+    /** 触发搜索（回到第一页） by:Leftyer dt:2024-08-06 */
     const onSearch = () => handleSearch(loadData);
 
-    /** 重置筛选条件 */
+    /** 重置筛选条件 by:Leftyer dt:2024-08-06 */
     const onReset = () => handleReset(loadData);
 
-    /** 导出数据转换 */
+    /** 导出数据转换 by:Leftyer dt:2024-08-06 */
     const fetchExportData = async (): Promise<Record<string, unknown>[]> => { try { const res = await getList(selectedRowKeys.length > 0 ? { idIn: selectedRowKeys.map(String) } : buildQuery(true)); const list = dtoRows<{ roleCode?: string; roleName?: string; sortOrder?: number; ctime?: string; remark?: string }>(resData(res)); return list.map(r => ({ roleCode: r.roleCode ?? '', roleName: r.roleName ?? '', sortOrder: r.sortOrder ?? 0, ctime: formatDateTime(r.ctime), remark: r.remark ?? '' })); } catch (e) { failToast(e, '导出数据拉取失败'); return []; } };
 
-    /** CRUD 三件套 */
+    /** CRUD 三件套 by:Leftyer dt:2024-08-06 */
     const { handleSubmit, handleDelete, handleBatchDelete } = useCrudActions(store, { add, edit, remove, batchRemove, reload: loadData });
 
-    /** 构建权限树 */
+    /** 构建权限树 by:Leftyer dt:2024-08-06 */
     const buildPermissionTree = (categories: { id: string; parentId?: string; title?: string; categoryType?: number; sortOrder?: number }[], actions: PermisAction[]): PermTreeNode[] => {
         const sortedActions = [...actions].sort((a, b) => a.bitFlag - b.bitFlag);
         const isLeafMenu = (cat: { id: string }) => !categories.some(c => c.parentId === cat.id);
@@ -116,13 +116,13 @@ export default function RoleInfoView({ can, accountType, getPage, getList, add, 
         return walk('');
     };
 
-    /** 收集展开 keys */
+    /** 收集展开 keys by:Leftyer dt:2024-08-06 */
     const collectExpandableKeys = (nodes: PermTreeNode[]): string[] => { const out: string[] = []; nodes.forEach(node => { if (node.isMenu && node.children?.some(c => c.isMenu)) { out.push(node.key); if (node.children) out.push(...collectExpandableKeys(node.children)); } }); return out; };
 
-    /** 收集所有菜单 keys */
+    /** 收集所有菜单 keys by:Leftyer dt:2024-08-06 */
     const collectAllMenuKeys = (nodes: PermTreeNode[]): string[] => { const out: string[] = []; nodes.forEach(node => { if (node.isMenu) out.push(node.key); if (node.children) out.push(...collectAllMenuKeys(node.children)); }); return out; };
 
-    /** 加载部门树 */
+    /** 加载部门树 by:Leftyer dt:2024-08-06 */
     const loadDeptTree = async () => {
         setDeptTreeLoading(true);
         try {
@@ -132,7 +132,7 @@ export default function RoleInfoView({ can, accountType, getPage, getList, add, 
         } catch (e) { failToast(e, '加载部门树失败'); setDeptTree([]); } finally { setDeptTreeLoading(false); }
     };
 
-    /** 打开权限弹窗 */
+    /** 打开权限弹窗 by:Leftyer dt:2024-08-06 */
     const showPermission = async (record: RoleRecord) => {
         const seq = ++permissionSeqRef.current;
         setPermissionRole(record); setPermissionVisible(true); setPermissionLoading(true); setCheckedKeys([]); setExpandedKeys([]); setDataScope(DATA_SCOPE.DEPARTMENT); setCustomDeptIds([]);
@@ -153,10 +153,10 @@ export default function RoleInfoView({ can, accountType, getPage, getList, add, 
         } catch (e) { if (seq === permissionSeqRef.current) failToast(e, '加载权限数据失败'); } finally { if (seq === permissionSeqRef.current) setPermissionLoading(false); }
     };
 
-    /** 权限树展开/折叠 */
+    /** 权限树展开/折叠 by:Leftyer dt:2024-08-06 */
     const handleExpand: TreeProps['onExpand'] = keys => { setExpandedKeys(keys); setAutoExpandParent(false); };
 
-    /** 保存权限 */
+    /** 保存权限 by:Leftyer dt:2024-08-06 */
     const handlePermissionSave = async () => {
         if (!permissionRole) return;
         if (dataScope === DATA_SCOPE.CUSTOM && customDeptIds.length === 0) { message.error('自定义数据范围请至少选择一个部门'); return; }
@@ -180,13 +180,13 @@ export default function RoleInfoView({ can, accountType, getPage, getList, add, 
         } finally { setPermissionLoading(false); }
     };
 
-    /** 已选权限统计 */
+    /** 已选权限统计 by:Leftyer dt:2024-08-06 */
     const permissionStats = useMemo(() => { let menuCount = 0, buttonCount = 0; checkedKeys.forEach(k => { const parsed = parseActionKey(k); if (!parsed) return; if (viewActionIds.has(parsed.actionId)) menuCount++; else buttonCount++; }); return { total: menuCount + buttonCount, menu: menuCount, button: buttonCount }; }, [checkedKeys, viewActionIds]);
 
-    /** 渲染权限树节点 */
+    /** 渲染权限树节点 by:Leftyer dt:2024-08-06 */
     const renderNode = (node: PermTreeNode) => { if (node.isMenu) { const cnt = node.children ? node.children.filter(c => !c.isMenu).length : 0; return (<div style={ViewStyle.treeRow}><AppstoreOutlined style={ViewStyle.treeNodeIcon} /><span style={node.menuType === 1 ? ViewStyle.boldText : ViewStyle.mediumText}>{node.title}</span>{cnt > 0 && (<Tag color="default" style={ViewStyle.tagCount}>{cnt} 项</Tag>)}</div>); } return (<div style={ViewStyle.treeRow}><span style={ViewStyle.treeNodeTitle}>{node.title}</span>{node.action && (<Tag color="blue" style={ViewStyle.tagCode}>{node.action.actCode}</Tag>)}</div>); };
 
-    /** 表格列定义 */
+    /** 表格列定义 by:Leftyer dt:2024-08-06 */
     const columns: TableProps<RoleRecord>['columns'] = [indexColumn(page, pageSize),
     { title: '角色编码', dataIndex: 'roleCode', align: 'center', ellipsis: true },
     { title: '角色名称', dataIndex: 'roleName', align: 'center', ellipsis: true },

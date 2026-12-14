@@ -9,100 +9,100 @@ import { ViewStyle } from '../styles.js';
 
 const { Text } = Typography;
 
-/** 另存为对话框查询 */
+/** 另存为对话框查询 by:Leftyer dt:2024-08-06 */
 export interface SaveFileBoxQuery { Message: string; FileName: string; Filter: Record<string, string>; }
 
-/** 文案覆盖，Web 与桌面端措辞不同 */
+/** 文案覆盖，Web 与桌面端措辞不同 by:Leftyer dt:2024-08-06 */
 export interface ExportTexts {
-    /** 默认保存项标题 */
+    /** 默认保存项标题 by:Leftyer dt:2024-08-06 */
     downloadLabel?: string;
-    /** 默认保存项说明前缀 */
+    /** 默认保存项说明前缀 by:Leftyer dt:2024-08-06 */
     downloadHint?: string;
-    /** 自定义保存项标题 */
+    /** 自定义保存项标题 by:Leftyer dt:2024-08-06 */
     pickLabel?: string;
-    /** 自定义保存项说明 */
+    /** 自定义保存项说明 by:Leftyer dt:2024-08-06 */
     pickHint?: string;
 }
 
-/** 导出弹窗参数 */
+/** 导出弹窗参数 by:Leftyer dt:2024-08-06 */
 interface ExportPluginProps {
-    /** 弹窗是否可见 */
+    /** 弹窗是否可见 by:Leftyer dt:2024-08-06 */
     open: boolean;
-    /** 关闭弹窗回调 */
+    /** 关闭弹窗回调 by:Leftyer dt:2024-08-06 */
     onClose: () => void;
-    /** 导出文件名 */
+    /** 导出文件名 by:Leftyer dt:2024-08-06 */
     title: string;
-    /** 列定义 */
+    /** 列定义 by:Leftyer dt:2024-08-06 */
     columns: ExportColumn[];
-    /** 拉取全量数据的异步函数 */
+    /** 拉取全量数据的异步函数 by:Leftyer dt:2024-08-06 */
     fetchData: () => Promise<ExportRow[]>;
-    /** 后端导出函数 */
+    /** 后端导出函数 by:Leftyer dt:2024-08-06 */
     exportFn: (request: ExportRequest) => Promise<ExportApiResult>;
-    /** 后端"另存为"对话框，缺省则隐藏自定义保存方式 */
+    /** 后端"另存为"对话框，缺省则隐藏自定义保存方式 by:Leftyer dt:2024-08-06 */
     saveFileBoxFn?: (query: SaveFileBoxQuery) => Promise<string>;
-    /** 导出到路径 */
+    /** 导出到路径 by:Leftyer dt:2024-08-06 */
     exportAndSaveFn?: (request: ExportRequest, destPath: string) => Promise<ExportApiResult>;
-    /** 文案覆盖 */
+    /** 文案覆盖 by:Leftyer dt:2024-08-06 */
     texts?: ExportTexts;
 }
 
-/** 主组件 */
+/** 主组件 by:Leftyer dt:2024-08-06 */
 export default function ExportPlugin({ open, onClose, title, columns, fetchData, exportFn, saveFileBoxFn, exportAndSaveFn, texts }: ExportPluginProps): ReactNode {
-    /** 当前选中格式 */
+    /** 当前选中格式 by:Leftyer dt:2024-08-06 */
     const [format, setFormat] = useState<ExportFormat>('excel');
 
-    /** 导出进行中 */
+    /** 导出进行中 by:Leftyer dt:2024-08-06 */
     const [exporting, setExporting] = useState(false);
 
-    /** 保存方式 */
+    /** 保存方式 by:Leftyer dt:2024-08-06 */
     const [saveMode, setSaveMode] = useState<'download' | 'pick'>('download');
 
-    /** 导出成功后文件完整路径 */
+    /** 导出成功后文件完整路径 by:Leftyer dt:2024-08-06 */
     const [exportedPath, setExportedPath] = useState<string | null>(null);
 
-    /** 导出行快照 */
+    /** 导出行快照 by:Leftyer dt:2024-08-06 */
     const [rowsCache, setRowsCache] = useState<ExportRow[] | null>(null);
 
-    /** 稳定引用 */
+    /** 稳定引用 by:Leftyer dt:2024-08-06 */
     const fetchRef = useRef(fetchData);
 
-    /** 保持 fetchRef 最新 */
+    /** 保持 fetchRef 最新 by:Leftyer dt:2024-08-06 */
     useEffect(() => { fetchRef.current = fetchData; }, [fetchData]);
 
-    /** 弹窗拉取 Promise */
+    /** 弹窗拉取 Promise by:Leftyer dt:2024-08-06 */
     const fetchPromiseRef = useRef<Promise<ExportRow[]> | null>(null);
 
-    /** 弹窗开合序号 */
+    /** 弹窗开合序号 by:Leftyer dt:2024-08-06 */
     const openSeqRef = useRef(0);
 
-    /** 导出执行在飞守卫 */
+    /** 导出执行在飞守卫 by:Leftyer dt:2024-08-06 */
     const inFlightRef = useRef(false);
 
-    /** 弹窗开合时预取导出行 */
+    /** 弹窗开合时预取导出行 by:Leftyer dt:2024-08-06 */
     useEffect(() => { const seq = ++openSeqRef.current; if (!open) { fetchPromiseRef.current = null; setRowsCache(null); return; } setRowsCache(null); fetchPromiseRef.current = fetchRef.current(); void fetchPromiseRef.current.then(rows => { if (seq !== openSeqRef.current) return; setRowsCache(rows); }).catch(() => { if (seq !== openSeqRef.current) return; fetchPromiseRef.current = null; setRowsCache(null); }); }, [open]);
 
-    /** 取导出行 */
+    /** 取导出行 by:Leftyer dt:2024-08-06 */
     const takeRows = async (): Promise<ExportRow[]> => { if (rowsCache) return rowsCache; const pending = fetchPromiseRef.current ?? fetchRef.current(); const rows = await pending; setRowsCache(rows); return rows; };
 
-    /** 当前格式元数据 */
+    /** 当前格式元数据 by:Leftyer dt:2024-08-06 */
     const currentMeta = EXPORT_FORMAT_OPTIONS.find(o => o.value === format) ?? EXPORT_FORMAT_OPTIONS[0];
 
-    /** 默认文件名 */
+    /** 默认文件名 by:Leftyer dt:2024-08-06 */
     const fileName = `${title}.${currentMeta.ext}`;
 
-    /** 是否支持自定义保存位置 */
+    /** 是否支持自定义保存位置 by:Leftyer dt:2024-08-06 */
     const canPick = !!saveFileBoxFn && !!exportAndSaveFn;
 
-    /** 执行"直接下载" */
+    /** 执行"直接下载" by:Leftyer dt:2024-08-06 */
     const handleExportDownload = async () => { if (inFlightRef.current) return; inFlightRef.current = true; setExporting(true); setExportedPath(null); try { const rows = await takeRows(); if (!rows.length) { message.warning('当前没有可导出的数据'); return; } await exportUtility.exportToFile({ format, title, columns, rows, exportFn }); message.success({ content: `导出成功（${rows.length} 条）`, duration: 3 }); onClose(); } catch (error) { failToast(error, '导出失败'); } finally { inFlightRef.current = false; setExporting(false); } };
 
-    /** 执行"选择保存位置" */
+    /** 执行"选择保存位置" by:Leftyer dt:2024-08-06 */
     const handleExportPickPath = async () => { if (inFlightRef.current) return; if (!saveFileBoxFn || !exportAndSaveFn) { message.warning('当前端不支持自定义保存位置'); return; } inFlightRef.current = true; setExporting(true); setExportedPath(null); try { const filter = { [`${currentMeta.ext.toUpperCase()} 文件`]: `*.${currentMeta.ext}` }; const destPath = await saveFileBoxFn({ Message: '选择保存位置', FileName: fileName, Filter: filter }); if (!destPath) { message.info('已取消保存'); return; } const rows = await takeRows(); if (!rows.length) { message.warning('当前没有可导出的数据'); return; } const response = await exportUtility.exportAndSave({ format, title, columns, rows, exportAndSaveFn, destPath }); if (response?.ok && response.path) { setExportedPath(response.path); message.success({ content: `已保存到：${response.path}`, duration: 5 }); } else if (response?.message) message.info(response.message); } catch (error) { failToast(error, '导出失败'); } finally { inFlightRef.current = false; setExporting(false); } };
 
-    /** 选择路径模式是否生效 */
+    /** 选择路径模式是否生效 by:Leftyer dt:2024-08-06 */
     const isPickMode = canPick && saveMode === 'pick';
 
-    /** 主按钮动作 */
+    /** 主按钮动作 by:Leftyer dt:2024-08-06 */
     const handleOk = isPickMode ? handleExportPickPath : handleExportDownload;
 
     return (<Modal title={<Space><Icons.ExportOutlined style={ViewStyle.exportIcon} /><span>导出 · {title}</span></Space>} open={open} onCancel={onClose} mask={{ closable: !exporting }} footer={[<Button key="cancel" onClick={onClose} disabled={exporting}>取消</Button>, <Button key="ok" type="primary" loading={exporting} onClick={handleOk}>{isPickMode ? '自定义文件名并导出' : '导出'}</Button>]} width={540} destroyOnHidden>

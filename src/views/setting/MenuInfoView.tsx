@@ -12,75 +12,75 @@ import type { MenuInfoViewProps } from '../types.js';
 
 const { TextArea } = Input;
 
-/** 导出列定义 */
+/** 导出列定义 by:Leftyer dt:2024-08-06 */
 const exportColumns: ExportColumn[] = [{ key: 'title', title: '菜单名称', width: 20 }, { key: 'icon', title: '图标', width: 10 }, { key: 'tag', title: '标识', width: 16 }, { key: 'categoryType', title: '类型', width: 10 }, { key: 'categoryStatus', title: '状态', width: 8 }, { key: 'sortOrder', title: '排序', width: 8 }, { key: 'parentName', title: '父级', width: 20 }, { key: 'ctime', title: '创建时间', width: 24 }, { key: 'remark', title: '备注', width: 100 }];
 
-/** 收集树中所有节点 ID */
+/** 收集树中所有节点 ID by:Leftyer dt:2024-08-06 */
 const collectAllIds = (nodes: MenuTreeNode[]): string[] => nodes.flatMap(n => [n.id, ...collectAllIds(n.children ?? [])]);
 
-/** 转 TreeSelect */
+/** 转 TreeSelect by:Leftyer dt:2024-08-06 */
 const toTreeSelectNode = (node: MenuTreeNode): TreeOption => ({ title: node.title ?? '', value: node.id, key: node.id, children: node.children?.map(toTreeSelectNode) ?? [] });
 
-/** 主组件 */
+/** 主组件 by:Leftyer dt:2024-08-06 */
 export default function MenuInfoView({ can, categoryTypeMap, getList, add, edit, remove, batchRemove, exportFn, exportAndSaveFn, saveFileBoxFn }: MenuInfoViewProps): ReactNode {
     const store = usePage<CategoryRecord>();
     const { data, loading, selectedRowKeys, setSelectedRowKeys, modalRecord, modalType, saving, exportOpen, setExportOpen, searchForm, editForm, loadPage, openModal: pageOpenModal, closeModal, isDetail, isAdd, isEdit } = store;
 
-    /** 前端关键词过滤词 */
+    /** 前端关键词过滤词 by:Leftyer dt:2024-08-06 */
     const [keyword, setKeyword] = useState('');
 
-    /** 上次过滤词 */
+    /** 上次过滤词 by:Leftyer dt:2024-08-06 */
     const lastKeywordRef = useRef('');
 
-    /** 树表格展开行 keys */
+    /** 树表格展开行 keys by:Leftyer dt:2024-08-06 */
     const [expandedRowKeys, setExpandedRowKeys] = useState<Key[]>([]);
 
-    /** 构建查询条件 */
+    /** 构建查询条件 by:Leftyer dt:2024-08-06 */
     const buildQuery = useCallback((): Record<string, unknown> => { const values = searchForm.getFieldsValue(); return { ...(values.categoryType && { categoryType: values.categoryType }), ...(values.categoryStatus && { categoryStatus: values.categoryStatus }) }; }, [searchForm]);
 
-    /** 加载菜单列表 */
+    /** 加载菜单列表 by:Leftyer dt:2024-08-06 */
     const loadData = useCallback(() => loadPage(async () => { const res = await getList(buildQuery()); const list = res?.code === 1 && res.data ? dtoRows<CategoryRecord>(res.data) : []; return { list, total: list.length }; }), [buildQuery, getList, loadPage]);
 
-    /** 页面初始化加载 */
+    /** 页面初始化加载 by:Leftyer dt:2024-08-06 */
     useEffect(() => void loadData(), [loadData]);
 
-    /** 前端关键词搜索 */
+    /** 前端关键词搜索 by:Leftyer dt:2024-08-06 */
     const handleSearch = () => { const next = (searchForm.getFieldValue('keyword') || '').trim(); if (next === keyword) void loadData(); else setKeyword(next); };
 
-    /** 后端筛选（类型/状态） */
+    /** 后端筛选（类型/状态） by:Leftyer dt:2024-08-06 */
     const handleFilter = () => void loadData();
 
-    /** 重置筛选条件并重新加载 */
+    /** 重置筛选条件并重新加载 by:Leftyer dt:2024-08-06 */
     const handleReset = () => { setSelectedRowKeys([]); searchForm.resetFields(); setKeyword(''); setExpandedRowKeys([]); void loadData(); };
 
-    /** 导出数据转换 */
+    /** 导出数据转换 by:Leftyer dt:2024-08-06 */
     const fetchExportData = async (): Promise<Record<string, unknown>[]> => { try { const res = await getList(selectedRowKeys.length > 0 ? { idIn: selectedRowKeys.map(String) } : buildQuery()); const rows = dtoRows<CategoryRecord>(resData(res)); const k = keyword.toLowerCase(); const list = keyword ? rows.filter(item => (item.title ?? '').toLowerCase().includes(k) || (item.tag ?? '').toLowerCase().includes(k)) : rows; const names = new Map(rows.map(item => [item.id, item.title] as const)); return list.map(r => ({ ...r, parentName: r.parentId ? names.get(r.parentId) || r.parentId : PLACEHOLDER.EMPTY_TOP, categoryType: (categoryTypeMap[r.categoryType ?? 0] ?? categoryTypeMap[1]).text, categoryStatus: (STATUS_MAP[r.categoryStatus ?? 0] ?? STATUS_MAP[1]).text, ctime: formatDateTime(r.ctime) })); } catch (e) { failToast(e, '导出数据拉取失败'); return []; } };
 
-    /** 计算下一个排序号 */
+    /** 计算下一个排序号 by:Leftyer dt:2024-08-06 */
     const getNextSortOrder = (parentId: string): number => { const siblings = data.filter(item => item.parentId === parentId); return siblings.length ? Math.max(...siblings.map(item => item.sortOrder ?? 0)) + 1 : 0; };
 
-    /** 重算排序号 */
+    /** 重算排序号 by:Leftyer dt:2024-08-06 */
     const handleParentIdChange = (value: string | undefined) => editForm.setFieldsValue({ sortOrder: getNextSortOrder(value || '') });
 
-    /** 打开弹窗 */
+    /** 打开弹窗 by:Leftyer dt:2024-08-06 */
     const openModal = (type: 'detail' | 'edit' | 'add', record?: CategoryRecord) => pageOpenModal(type, record, type === 'add' ? { categoryType: 1, categoryStatus: 1, sortOrder: 0, parentId: undefined } : undefined);
 
-    /** CRUD 三件套 */
+    /** CRUD 三件套 by:Leftyer dt:2024-08-06 */
     const { handleSubmit, handleDelete, handleBatchDelete } = useCrudActions(store, { add, edit, remove, batchRemove, reload: () => void loadData() });
 
-    /** 原始树 */
+    /** 原始树 by:Leftyer dt:2024-08-06 */
     const treeData = useMemo(() => buildTreeData(data), [data]);
 
-    /** 树形数据 */
+    /** 树形数据 by:Leftyer dt:2024-08-06 */
     const filteredData = useMemo(() => { if (!keyword) return treeData; const k = keyword.toLowerCase(); const visible = collectVisibleIds(data, item => (item.title ?? '').toLowerCase().includes(k) || (item.tag ?? '').toLowerCase().includes(k)); return buildTreeData(data.filter(item => visible.has(item.id))); }, [treeData, data, keyword]);
 
-    /** 搜索展开过滤节点 */
+    /** 搜索展开过滤节点 by:Leftyer dt:2024-08-06 */
     useEffect(() => { if (lastKeywordRef.current === keyword) return; lastKeywordRef.current = keyword; setExpandedRowKeys(keyword ? collectAllIds(filteredData) : []); }, [keyword, filteredData]);
 
-    /** 父级可选树 */
+    /** 父级可选树 by:Leftyer dt:2024-08-06 */
     const parentTree = useMemo(() => { if (modalType !== 'edit' || !modalRecord) return treeData; const exclude = subtreeIdsOf(treeData, modalRecord.id); const filter = (nodes: MenuTreeNode[]): MenuTreeNode[] => nodes.filter(n => !exclude.has(n.id)).map(n => ({ ...n, children: filter(n.children ?? []) })); return filter(treeData); }, [treeData, modalType, modalRecord]);
 
-    /** 表格列定义 */
+    /** 表格列定义 by:Leftyer dt:2024-08-06 */
     const columns: TableProps<CategoryRecord>['columns'] = [
         { title: '菜单名称', dataIndex: 'title', align: 'left', width: 200, ellipsis: true },
         { title: '图标', dataIndex: 'icon', align: 'center', width: 180, ellipsis: true },

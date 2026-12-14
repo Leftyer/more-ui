@@ -10,34 +10,34 @@ import { useAvatar } from '../store/globalState.js';
 import { transport } from '../transport.js';
 import type { UserInfoUser } from './UserInfoPlugin.js';
 
-/** 修改密码用户契约：复用个人信息契约 */
+/** 修改密码用户契约：复用个人信息契约 by:Leftyer dt:2024-08-06 */
 export type UpPwdUser = Pick<UserInfoUser, 'id' | 'accountNo' | 'wkNo' | 'avatar'>;
 
-/** 修改密码弹窗参数 */
+/** 修改密码弹窗参数 by:Leftyer dt:2024-08-06 */
 interface UpPwdPluginProps {
-    /** 弹窗打开开关 */
+    /** 弹窗打开开关 by:Leftyer dt:2024-08-06 */
     open: boolean;
     onClose: () => void;
     user: UpPwdUser;
-    /** 改密成功后回调，由宿主退出登录并跳登录页 */
+    /** 改密成功后回调，由宿主退出登录并跳登录页 by:Leftyer dt:2024-08-06 */
     onSuccess?: () => void | Promise<void>;
 }
 
-/** 主组件 */
+/** 主组件 by:Leftyer dt:2024-08-06 */
 export default function UpPwdPlugin({ open, onClose, user, onSuccess }: UpPwdPluginProps): ReactNode {
-    /** 保存中 */
+    /** 保存中 by:Leftyer dt:2024-08-06 */
     const [loading, setLoading] = useState(false);
 
-    /** 修改密码表单实例 */
+    /** 修改密码表单实例 by:Leftyer dt:2024-08-06 */
     const [form] = Form.useForm();
 
-    /** 头像 base64 */
+    /** 头像 base64 by:Leftyer dt:2024-08-06 */
     const { avatarSrc } = useAvatar(user.avatar, open);
 
-    /** 关闭并重置表单 */
+    /** 关闭并重置表单 by:Leftyer dt:2024-08-06 */
     const handleCancel = () => { form.resetFields(); onClose(); };
 
-    /** 提交修改 */
+    /** 提交修改 by:Leftyer dt:2024-08-06 */
     const handleOk = async () => {
         if (!user.id) { message.error('用户信息缺失，无法修改密码'); return; } setLoading(true); try {
             const values = await form.validateFields();

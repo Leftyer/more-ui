@@ -13,45 +13,45 @@ import type { DictInfoViewProps, DictQuery, DictRecord } from '../types.js';
 
 const { TextArea } = Input;
 
-/** 导出列定义 */
+/** 导出列定义 by:Leftyer dt:2024-08-06 */
 const exportColumns: ExportColumn[] = [{ key: 'dickey', title: '字典键', width: 18 }, { key: 'dicVal', title: '字典值', width: 22 }, { key: 'dicType', title: '类型', width: 12 }, { key: 'sortOrder', title: '排序', width: 8 }, { key: 'ctime', title: '创建时间', width: 24 }, { key: 'remark', title: '备注', width: 100 }];
 
-/** 主组件 */
+/** 主组件 by:Leftyer dt:2024-08-06 */
 export default function DictInfoView({ can, getPage, getList, remove, batchRemove, add, edit, exportFn, exportAndSaveFn, saveFileBoxFn }: DictInfoViewProps): ReactNode {
     const store = usePage<DictRecord>();
     const { data, total, page, pageSize, loading, selectedRowKeys, setSelectedRowKeys, modalRecord, exportOpen, setExportOpen, searchForm, editForm, handlePageChange, handleSearch, handleReset, openModal: pageOpenModal, closeModal, isDetail, isAdd, isEdit, saving, loadPage } = store;
 
-    /** 打开弹窗 */
+    /** 打开弹窗 by:Leftyer dt:2024-08-06 */
     const openModal = (type: 'detail' | 'edit' | 'add', record?: DictRecord) => pageOpenModal(type, record, type === 'add' ? { dicType: 1, sortOrder: 0 } : undefined);
 
-    /** 菜单重载句柄 */
+    /** 菜单重载句柄 by:Leftyer dt:2024-08-06 */
     const reloadMenu = useMenuReload();
 
-    /** 构建查询条件 */
+    /** 构建查询条件 by:Leftyer dt:2024-08-06 */
     const buildQuery = useCallback((isExport = false): DictQuery => { const values = searchForm.getFieldsValue(); const base = { ...(values.keyword && { dickeyLike: values.keyword, dicValLike: values.keyword }), ...(values.dicType && { dicType: values.dicType }) }; return isExport ? base : { ...base, pageIndex: page, pageSize }; }, [page, pageSize, searchForm]);
 
-    /** 加载分页列表 */
+    /** 加载分页列表 by:Leftyer dt:2024-08-06 */
     const loadData = useCallback(() => loadPage(async () => resData<{ list?: DictRecord[]; total?: number }>(await getPage(buildQuery()))), [buildQuery, getPage, loadPage]);
 
-    /** 分页变化时重新加载 */
+    /** 分页变化时重新加载 by:Leftyer dt:2024-08-06 */
     useEffect(() => void loadData(), [loadData]);
 
-    /** 触发搜索（回到第一页） */
+    /** 触发搜索（回到第一页） by:Leftyer dt:2024-08-06 */
     const onSearch = () => handleSearch(loadData);
 
-    /** 重置筛选条件 */
+    /** 重置筛选条件 by:Leftyer dt:2024-08-06 */
     const onReset = () => handleReset(loadData);
 
-    /** 导出数据转换 */
+    /** 导出数据转换 by:Leftyer dt:2024-08-06 */
     const fetchExportData = async (): Promise<Record<string, unknown>[]> => { try { const query = selectedRowKeys.length > 0 ? { idIn: selectedRowKeys.map(String) } : buildQuery(true); const res = await getList(query); const list = dtoRows<DictRecord>(resData(res)); return list.map(r => ({ ...r, dicType: mapText(DIC_TYPE_MAP, r.dicType), ctime: formatDateTime(r.ctime) })); } catch (e) { failToast(e, '导出数据拉取失败'); return []; } };
 
-    /** CRUD 三件套 */
+    /** CRUD 三件套 by:Leftyer dt:2024-08-06 */
     const { handleSubmit, handleDelete, handleBatchDelete } = useCrudActions(store, { add, edit, remove, batchRemove, reload: loadData, onSaved: onDictSaved });
 
-    /** 审批开关落库后即时重载菜单，避免用户以为要重启 */
+    /** 审批开关落库后即时重载菜单，避免用户以为要重启 by:Leftyer dt:2024-08-06 */
     function onDictSaved(r: DictRecord) { if (r.dickey !== 'approval_enabled') return; message.success('审批开关已即时生效，菜单已刷新'); reloadMenu?.(); }
 
-    /** 表格列定义 */
+    /** 表格列定义 by:Leftyer dt:2024-08-06 */
     const columns: TableProps<DictRecord>['columns'] = [indexColumn(page, pageSize),
     { title: '字典键', dataIndex: 'dickey', align: 'center', ellipsis: true },
     { title: '字典值', dataIndex: 'dicVal', align: 'center', ellipsis: true },

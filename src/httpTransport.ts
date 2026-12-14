@@ -3,15 +3,15 @@
 import localForage from 'localforage';
 import type { APIResult } from './transport.js';
 
-/** 构造参数 */
+/** 构造参数 by:Leftyer dt:2024-08-06 */
 export interface HttpTransportOptions {
-    /** 令牌存储键，各宿主自定 */
+    /** 令牌存储键，各宿主自定 by:Leftyer dt:2024-08-06 */
     tokenKey: string;
-    /** 401 跳转路径，默认 /login */
+    /** 401 跳转路径，默认 /login by:Leftyer dt:2024-08-06 */
     loginPath?: string;
 }
 
-/** HTTP 通道，宿主 api.ts 在其上组装具体接口 */
+/** HTTP 通道，宿主 api.ts 在其上组装具体接口 by:Leftyer dt:2024-08-06 */
 export interface HttpChannel {
     getToken: () => Promise<string | null>;
     setToken: (token: string | null) => Promise<void>;
@@ -21,7 +21,7 @@ export interface HttpChannel {
     get: <T = unknown>(path: string) => Promise<APIResult<T>>;
 }
 
-/** 构造 HTTP 通道，令牌走内存缓存省掉每次读磁盘 */
+/** 构造 HTTP 通道，令牌走内存缓存省掉每次读磁盘 by:Leftyer dt:2024-08-06 */
 export const createHttpTransport = ({ tokenKey, loginPath = '/login' }: HttpTransportOptions): HttpChannel => {
     let cache: string | null = null;
     const getToken = async (): Promise<string | null> => { if (cache === null) cache = await localForage.getItem<string>(tokenKey); return cache; };

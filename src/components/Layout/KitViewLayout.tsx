@@ -11,10 +11,10 @@ import { DASHBOARD_TAG } from '../../util.js';
 
 const { Content } = Layout;
 
-/** 布局参数 */
+/** 布局参数 by:Leftyer dt:2024-08-06 */
 interface KitViewLayoutProps { children: ReactNode; }
 
-/** 主组件 */
+/** 主组件 by:Leftyer dt:2024-08-06 */
 export default function KitViewLayout({ children }: KitViewLayoutProps): ReactNode {
     const { activeTab } = useGlobalTab();
     const { menuState } = useMenu();

@@ -12,39 +12,39 @@ import type { ActionInfoViewProps, ActionQuery, ActionRecord } from '../types.js
 
 const { TextArea } = Input;
 
-/** 导出列定义 */
+/** 导出列定义 by:Leftyer dt:2024-08-06 */
 const exportColumns: ExportColumn[] = [{ key: 'actCode', title: '操作编码', width: 16 }, { key: 'actName', title: '操作名称', width: 18 }, { key: 'resourceType', title: '资源类型', width: 12 }, { key: 'bitFlag', title: '权限位', width: 10 }, { key: 'groupType', title: '分组', width: 12 }, { key: 'sortOrder', title: '排序', width: 8 }, { key: 'ctime', title: '创建时间', width: 24 }, { key: 'remark', title: '备注', width: 100 }];
 
-/** 主组件 */
+/** 主组件 by:Leftyer dt:2024-08-06 */
 export default function ActionInfoView({ can, getPage, getList, remove, batchRemove, add, edit, exportFn, exportAndSaveFn, saveFileBoxFn }: ActionInfoViewProps): ReactNode {
     const store = usePage<ActionRecord>();
     const { data, total, page, pageSize, loading, selectedRowKeys, setSelectedRowKeys, modalRecord, exportOpen, setExportOpen, searchForm, editForm, handlePageChange, handleSearch, handleReset, openModal: pageOpenModal, closeModal, isDetail, isAdd, isEdit, saving, loadPage } = store;
 
-    /** 打开弹窗 */
+    /** 打开弹窗 by:Leftyer dt:2024-08-06 */
     const openActionModal = (type: 'detail' | 'edit' | 'add', record?: ActionRecord) => pageOpenModal(type, record, type === 'add' ? { resourceType: 1, groupType: 1, sortOrder: 0 } : undefined);
 
-    /** 构建查询条件 */
+    /** 构建查询条件 by:Leftyer dt:2024-08-06 */
     const buildQuery = useCallback((isExport = false): ActionQuery => { const values = searchForm.getFieldsValue(); const base = { ...(values.keyword && { actNameLike: values.keyword, actCodeLike: values.keyword }), ...(values.resType && { resourceType: values.resType }), ...(values.groupType && { groupType: values.groupType }) }; return isExport ? base : { ...base, pageIndex: page, pageSize }; }, [page, pageSize, searchForm]);
 
-    /** 加载分页列表 */
+    /** 加载分页列表 by:Leftyer dt:2024-08-06 */
     const loadData = useCallback(() => loadPage(async () => resData<{ list?: ActionRecord[]; total?: number }>(await getPage(buildQuery()))), [buildQuery, getPage, loadPage]);
 
-    /** 分页变化时重新加载 */
+    /** 分页变化时重新加载 by:Leftyer dt:2024-08-06 */
     useEffect(() => void loadData(), [loadData]);
 
-    /** 触发搜索（回到第一页） */
+    /** 触发搜索（回到第一页） by:Leftyer dt:2024-08-06 */
     const onSearch = () => handleSearch(loadData);
 
-    /** 重置筛选条件 */
+    /** 重置筛选条件 by:Leftyer dt:2024-08-06 */
     const onReset = () => handleReset(loadData);
 
-    /** 导出数据转换 */
+    /** 导出数据转换 by:Leftyer dt:2024-08-06 */
     const fetchExportData = async (): Promise<Record<string, unknown>[]> => { try { const query = selectedRowKeys.length > 0 ? { idIn: selectedRowKeys.map(String) } : buildQuery(true); const res = await getList(query); const list = dtoRows<ActionRecord>(resData(res)); return list.map(r => ({ ...r, resourceType: mapText(RES_TYPE_MAP, r.resourceType), groupType: mapText(GROUP_TYPE_MAP, r.groupType), ctime: formatDateTime(r.ctime) })); } catch (e) { failToast(e, '导出数据拉取失败'); return []; } };
 
-    /** CRUD 三件套 */
+    /** CRUD 三件套 by:Leftyer dt:2024-08-06 */
     const { handleSubmit, handleDelete, handleBatchDelete } = useCrudActions(store, { add, edit, remove, batchRemove, reload: loadData });
 
-    /** 表格列定义 */
+    /** 表格列定义 by:Leftyer dt:2024-08-06 */
     const columns: TableProps<ActionRecord>['columns'] = [indexColumn(page, pageSize),
     { title: '操作编码', dataIndex: 'actCode', align: 'center', ellipsis: true },
     { title: '操作名称', dataIndex: 'actName', align: 'center', ellipsis: true },

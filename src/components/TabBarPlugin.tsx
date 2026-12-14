@@ -8,33 +8,33 @@ import { ViewStyle } from '../styles.js';
 import { NO_DRAG_CLASS } from '../tokens.js';
 import { resolveIcon, type GlobalTabItem } from '../util.js';
 
-/** 标签页右键菜单位置 */
+/** 标签页右键菜单位置 by:Leftyer dt:2024-08-06 */
 interface TabContextMenuState { x: number; y: number; }
 
-/** 右键菜单属性 */
+/** 右键菜单属性 by:Leftyer dt:2024-08-06 */
 interface TabContextMenuProps { state: TabContextMenuState; onClose: () => void; onCloseAll: () => void; }
 
-/** 标签属性 */
+/** 标签属性 by:Leftyer dt:2024-08-06 */
 interface TabLabelProps { tab: GlobalTabItem; onContextMenu: (x: number, y: number) => void; }
 
-/** 标签页右键菜单 */
+/** 标签页右键菜单 by:Leftyer dt:2024-08-06 */
 function TabContextMenu({ state, onClose, onCloseAll }: TabContextMenuProps): ReactNode {
-    /** 鼠标悬停"关闭全部"项 */
+    /** 鼠标悬停"关闭全部"项 by:Leftyer dt:2024-08-06 */
     const [hovered, setHovered] = useState(false);
     return (<div style={ViewStyle.contextMenu(state.x, state.y)} onMouseLeave={() => { onClose(); setHovered(false); }}><div style={hovered ? ViewStyle.contextMenuItemHover : ViewStyle.contextMenuItem} onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)} onClick={() => { onCloseAll(); onClose(); }}><Icons.CloseCircleOutlined /> 关闭全部</div></div>);
 }
 
-/** 标签页标签 */
+/** 标签页标签 by:Leftyer dt:2024-08-06 */
 function TabLabel({ tab, onContextMenu }: TabLabelProps): ReactNode { return (<div style={ViewStyle.tabLabel} onContextMenu={e => { e.preventDefault(); onContextMenu(e.clientX, e.clientY); }}>{resolveIcon(Icons, tab.iconName)}{tab.label}</div>); }
 
-/** 主组件 */
+/** 主组件 by:Leftyer dt:2024-08-06 */
 export default function TabBarPlugin(): ReactNode {
     const { tabs, activeTab, closeTab, closeAllTabs, setActiveTab } = useGlobalTab();
 
-    /** 右键菜单位置 */
+    /** 右键菜单位置 by:Leftyer dt:2024-08-06 */
     const [menuState, setMenuState] = useState<TabContextMenuState | null>(null);
 
-    /** 页签条参数 */
+    /** 页签条参数 by:Leftyer dt:2024-08-06 */
     const tabProps: TabsProps = { activeKey: activeTab, size: 'small', type: 'editable-card', hideAdd: true, onChange: setActiveTab, onEdit: (key, action) => { if (action === 'remove') closeTab(String(key)); }, items: tabs.map(tab => ({ key: tab.key, closable: tab.closable !== false, label: <TabLabel tab={tab} onContextMenu={(x, y) => setMenuState({ x, y })} /> })) };
 
     return (<><div className={NO_DRAG_CLASS} style={ViewStyle.kitTabWrap}><Tabs {...tabProps} style={ViewStyle.kitTab} tabBarStyle={ViewStyle.tabBarStyle} /></div>

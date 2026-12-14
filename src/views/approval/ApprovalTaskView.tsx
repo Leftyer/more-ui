@@ -11,38 +11,38 @@ import type { ApprovalBiz, ApprovalBizQuery, ApprovalTask, ApprovalTaskQuery, Ap
 
 const { TextArea } = Input;
 
-/** 弹窗动作 */
+/** 弹窗动作 by:Leftyer dt:2024-08-06 */
 type HandleMode = 'agree' | 'reject' | 'withdraw';
 
-/** 主组件 */
+/** 主组件 by:Leftyer dt:2024-08-06 */
 export default function ApprovalTaskView({ can, currentUserId, getTaskPage, getBizPage, submit, approve, withdraw }: ApprovalTaskViewProps): ReactNode {
     const store = usePage<ApprovalTask>();
     const { data, total, page, pageSize, loading, searchForm, editForm, handlePageChange, handleSearch, handleReset, loadPage, openModal, closeModal, isAdd, isEdit, saving, setSaving } = store;
 
-    /** 列表视图 */
+    /** 列表视图 by:Leftyer dt:2024-08-06 */
     const [view, setView] = useState(1);
 
-    /** 弹窗动作与目标 */
+    /** 弹窗动作与目标 by:Leftyer dt:2024-08-06 */
     const [handleMode, setHandleMode] = useState<HandleMode>('agree');
     const [handleTaskId, setHandleTaskId] = useState('');
     const [handleBizId, setHandleBizId] = useState('');
 
-    /** 处理弹窗表单 */
+    /** 处理弹窗表单 by:Leftyer dt:2024-08-06 */
     const [handleForm] = Form.useForm<{ comment?: string }>();
 
-    /** 我发起的：审批实例列表 */
+    /** 我发起的：审批实例列表 by:Leftyer dt:2024-08-06 */
     const [mineData, setMineData] = useState<ApprovalBiz[]>([]);
     const [mineTotal, setMineTotal] = useState(0);
     const [minePage, setMinePage] = useState(1);
     const [mineLoading, setMineLoading] = useState(false);
 
-    /** 构建待办/已办查询条件 */
+    /** 构建待办/已办查询条件 by:Leftyer dt:2024-08-06 */
     const buildQuery = useCallback((): ApprovalTaskQuery => { const values = searchForm.getFieldsValue(); return queryOf<ApprovalTaskQuery>({ bizIdLike: values.keyword, taskStatus: view, pageIndex: page, pageSize }); }, [page, pageSize, searchForm, view]);
 
-    /** 加载待办/已办分页 */
+    /** 加载待办/已办分页 by:Leftyer dt:2024-08-06 */
     const loadData = useCallback(() => loadPage(async () => resData<{ list?: ApprovalTask[]; total?: number }>(await getTaskPage(buildQuery()))), [buildQuery, getTaskPage, loadPage]);
 
-    /** 加载我发起的审批实例 */
+    /** 加载我发起的审批实例 by:Leftyer dt:2024-08-06 */
     const loadMine = useCallback(async () => {
         setMineLoading(true);
         try {
@@ -53,13 +53,13 @@ export default function ApprovalTaskView({ can, currentUserId, getTaskPage, getB
         } catch (e) { failToast(e, '加载我发起的审批失败'); } finally { setMineLoading(false); }
     }, [currentUserId, minePage, pageSize, getBizPage]);
 
-    /** 视图或分页变化重载 */
+    /** 视图或分页变化重载 by:Leftyer dt:2024-08-06 */
     useEffect(() => {
         if (view === 3) void loadMine();
         else void loadData();
     }, [view, loadData, loadMine]);
 
-    /** 打开处理弹窗 */
+    /** 打开处理弹窗 by:Leftyer dt:2024-08-06 */
     const openHandle = (mode: HandleMode, taskId: string, bizId: string) => {
         setHandleMode(mode);
         setHandleTaskId(taskId);
@@ -68,7 +68,7 @@ export default function ApprovalTaskView({ can, currentUserId, getTaskPage, getB
         openModal('edit');
     };
 
-    /** 提交处理结果 */
+    /** 提交处理结果 by:Leftyer dt:2024-08-06 */
     const handleApprove = async () => {
         if (!handleTaskId && !handleBizId) return;
         try {
@@ -90,7 +90,7 @@ export default function ApprovalTaskView({ can, currentUserId, getTaskPage, getB
         } finally { setSaving(false); }
     };
 
-    /** 提交一条业务审批 */
+    /** 提交一条业务审批 by:Leftyer dt:2024-08-06 */
     const handleSubmit = async () => {
         try {
             setSaving(true);
@@ -105,10 +105,10 @@ export default function ApprovalTaskView({ can, currentUserId, getTaskPage, getB
         } finally { setSaving(false); }
     };
 
-    /** 切换视图 */
+    /** 切换视图 by:Leftyer dt:2024-08-06 */
     const changeView = (value: number) => { setView(value); setMinePage(1); };
 
-    /** 待办/已办列定义 */
+    /** 待办/已办列定义 by:Leftyer dt:2024-08-06 */
     const columns: TableProps<ApprovalTask>['columns'] = [indexColumn(page, pageSize),
     { title: '业务号', dataIndex: 'bizId', align: 'center', ellipsis: true },
     { title: '审批状态', width: 110, align: 'center', render: (_, r) => renderTag(APPROVAL_STATUS_MAP, r.approvalStatus) },
@@ -118,7 +118,7 @@ export default function ApprovalTaskView({ can, currentUserId, getTaskPage, getB
     { title: '操作', width: 150, align: 'center', fixed: 'right', render: (_, r) => (<Space size={4}>{r.taskStatus === 1 && can(MENU_TAG.TASK, ACT_CODE.EDIT) ? (<><Button type="link" size="small" onClick={() => openHandle('agree', r.id, r.bizId ?? '')} style={ViewStyle.actionBtn}>同意</Button><Button type="link" size="small" danger onClick={() => openHandle('reject', r.id, r.bizId ?? '')} style={ViewStyle.actionBtn}>驳回</Button></>) : (<Button type="link" size="small" onClick={() => openHandle('agree', r.id, r.bizId ?? '')} disabled style={ViewStyle.actionBtn}>已处理</Button>)}</Space>) }
     ];
 
-    /** 我发起的列定义 */
+    /** 我发起的列定义 by:Leftyer dt:2024-08-06 */
     const mineColumns: TableProps<ApprovalBiz>['columns'] = [indexColumn(minePage, pageSize),
     { title: '业务号', dataIndex: 'bizId', align: 'center', ellipsis: true },
     { title: '业务类型', width: 120, align: 'center', render: (_, r) => renderTag(BIZ_TYPE_MAP, r.approvalType) },
@@ -127,7 +127,7 @@ export default function ApprovalTaskView({ can, currentUserId, getTaskPage, getB
     { title: '操作', width: 120, align: 'center', fixed: 'right', render: (_, r) => (r.approvalStatus === 1 && can(MENU_TAG.TASK, ACT_CODE.EDIT) ? <Button type="link" size="small" danger onClick={() => openHandle('withdraw', '', r.bizId ?? '')} style={ViewStyle.actionBtn}>撤回</Button> : <span style={ViewStyle.actionBtn}>{PLACEHOLDER.NONE}</span>) }
     ];
 
-    /** 弹窗标题 */
+    /** 弹窗标题 by:Leftyer dt:2024-08-06 */
     const handleTitle = handleMode === 'agree' ? '同意审批' : handleMode === 'reject' ? '驳回审批' : '撤回审批';
 
     return (<div style={ViewStyle.page}>

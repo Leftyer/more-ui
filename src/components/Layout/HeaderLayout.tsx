@@ -14,62 +14,62 @@ import UpgradeVersionPlugin from '../UpgradeVersionPlugin.js';
 
 const { Header } = Layout; const { Text } = Typography;
 
-/** 顶部布局用户契约：复用个人信息契约 */
+/** 顶部布局用户契约：复用个人信息契约 by:Leftyer dt:2024-08-06 */
 export type HeaderUser = Pick<UserInfoUser, 'id' | 'accountNo' | 'phone' | 'wkNo' | 'avatar'> & { orgList?: CurrentOrg[] | null };
 
-/** 顶部布局参数 */
+/** 顶部布局参数 by:Leftyer dt:2024-08-06 */
 interface HeaderLayoutProps {
-    /** 当前登录用户 */
+    /** 当前登录用户 by:Leftyer dt:2024-08-06 */
     user: HeaderUser | null;
-    /** 退出登录，由宿主清理认证状态并跳登录页 */
+    /** 退出登录，由宿主清理认证状态并跳登录页 by:Leftyer dt:2024-08-06 */
     onLogout: () => void | Promise<void>;
-    /** 改密成功后的回调，通常与 onLogout 相同 */
+    /** 改密成功后的回调，通常与 onLogout 相同 by:Leftyer dt:2024-08-06 */
     onPasswordChanged?: () => void | Promise<void>;
-    /** 头像变更后回调，由宿主写回登录缓存 */
+    /** 头像变更后回调，由宿主写回登录缓存 by:Leftyer dt:2024-08-06 */
     onAvatarChange?: (path: string) => void;
-    /** 恢复初始化要清空的模块 */
+    /** 恢复初始化要清空的模块 by:Leftyer dt:2024-08-06 */
     resetModules?: string[];
-    /** 恢复初始化的补充说明，如“命令大全” */
+    /** 恢复初始化的补充说明，如“命令大全” by:Leftyer dt:2024-08-06 */
     resetExtraText?: string;
-    /** 显示最小化/最大化按钮，桌面端传 true */
+    /** 显示最小化/最大化按钮，桌面端传 true by:Leftyer dt:2024-08-06 */
     windowButtons?: boolean;
-    /** 产品名兜底，接口取不到时使用 */
+    /** 产品名兜底，接口取不到时使用 by:Leftyer dt:2024-08-06 */
     productName?: string;
 }
 
-/** 主组件 */
+/** 主组件 by:Leftyer dt:2024-08-06 */
 export default function HeaderLayout({ user, onLogout, onPasswordChanged, onAvatarChange, resetModules, resetExtraText, windowButtons = false, productName: fallbackName = 'more' }: HeaderLayoutProps): ReactNode {
-    /** 当前组织上下文 */
+    /** 当前组织上下文 by:Leftyer dt:2024-08-06 */
     const { currentOrg, setCurrentOrg } = useCurrentOrg();
 
-    /** 产品名称 */
+    /** 产品名称 by:Leftyer dt:2024-08-06 */
     const [productName, setProductName] = useState(fallbackName);
 
-    /** 当前版本号 */
+    /** 当前版本号 by:Leftyer dt:2024-08-06 */
     const [currentVersion, setCurrentVersion] = useState('');
 
-    /** 个人信息弹窗开关 */
+    /** 个人信息弹窗开关 by:Leftyer dt:2024-08-06 */
     const [profileOpen, setProfileOpen] = useState(false);
 
-    /** 检查更新弹窗开关 */
+    /** 检查更新弹窗开关 by:Leftyer dt:2024-08-06 */
     const [upgradeOpen, setUpgradeOpen] = useState(false);
 
-    /** 修改密码弹窗开关 */
+    /** 修改密码弹窗开关 by:Leftyer dt:2024-08-06 */
     const [upPwdOpen, setUpUpPwdOpen] = useState(false);
 
-    /** 头像 base64 */
+    /** 头像 base64 by:Leftyer dt:2024-08-06 */
     const { avatarSrc: headerAvatarSrc } = useAvatar(user?.avatar, true, profileOpen);
 
-    /** 组织下拉选项 */
+    /** 组织下拉选项 by:Leftyer dt:2024-08-06 */
     const orgOptions = useMemo(() => (user?.orgList ?? []).map(o => ({ label: o.orgName, value: o.orgId })), [user?.orgList]);
 
-    /** 组织跟随用户 */
+    /** 组织跟随用户 by:Leftyer dt:2024-08-06 */
     useEffect(() => { const list = user?.orgList ?? []; if (list.length === 0) { setCurrentOrg(undefined); return; } setCurrentOrg(prev => (prev && list.some(o => o.orgId === prev.orgId)) ? prev : list[0]); }, [user?.id, user?.orgList, setCurrentOrg]);
 
-    /** 关闭窗口 */
+    /** 关闭窗口 by:Leftyer dt:2024-08-06 */
     const handleClose = () => Modal.confirm({ title: '信息', content: '确定要退出系统吗？', centered: true, okText: '确定', cancelText: '取消', onOk: () => { void transport().boxControl?.('close'); } });
 
-    /** 恢复初始化 */
+    /** 恢复初始化 by:Leftyer dt:2024-08-06 */
     const handleReset = useCallback(() => {
         Modal.confirm({
             title: '恢复初始化',
@@ -79,10 +79,10 @@ export default function HeaderLayout({ user, onLogout, onPasswordChanged, onAvat
         });
     }, [onLogout, resetExtraText, resetModules]);
 
-    /** 首屏取产品信息并设置窗口标题 */
+    /** 首屏取产品信息并设置窗口标题 by:Leftyer dt:2024-08-06 */
     useEffect(() => { let cancelled = false; void (async () => { let title = fallbackName; try { const res = await transport().getSysInfo?.(); if (res?.code === 1 && res.data) { title = res.data.productName || fallbackName; if (!cancelled) { setProductName(title); setCurrentVersion(res.data.currentVersion || '离线'); } } } catch (e) { console.error('获取系统信息失败：', e); } if (!cancelled) void transport().setWindowTitle?.(title); })(); return () => { cancelled = true; }; }, [fallbackName]);
 
-    /** 右上角下拉菜单项 */
+    /** 右上角下拉菜单项 by:Leftyer dt:2024-08-06 */
     const menuItems = useMemo(() => [{ key: 'upPwd', icon: <KeyOutlined />, label: '修改密码', onClick: () => setUpUpPwdOpen(true) }, { key: 'reset', icon: <ReloadOutlined />, label: '恢复初始化', onClick: handleReset }, { key: 'checkUpdate', icon: <CloudDownloadOutlined />, label: '检查新版本', onClick: () => setUpgradeOpen(true) }, { type: 'divider' as const }, { key: 'logout', icon: <LogoutOutlined />, danger: true, label: '退出登录', onClick: () => void onLogout() }], [handleReset, onLogout]);
 
     return (<><Header style={ViewStyle.header}>

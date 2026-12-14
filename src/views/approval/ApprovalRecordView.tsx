@@ -9,15 +9,15 @@ import { usePage } from '../../page.js';
 import { ViewStyle } from '../../styles.js';
 import type { ApprovalRecord, ApprovalRecordQuery, ApprovalRecordViewProps } from '../types.js';
 
-/** 主组件 */
+/** 主组件 by:Leftyer dt:2024-08-06 */
 export default function ApprovalRecordView({ getPage, getUserList }: ApprovalRecordViewProps): ReactNode {
     const store = usePage<ApprovalRecord>();
     const { data, total, page, pageSize, loading, searchForm, handlePageChange, handleSearch, handleReset, loadPage } = store;
 
-    /** 用户 id 到账号的映射 */
+    /** 用户 id 到账号的映射 by:Leftyer dt:2024-08-06 */
     const [userNames, setUserNames] = useState<Record<string, string>>({});
 
-    /** 一次性拉取用户，用于显示审批人 */
+    /** 一次性拉取用户，用于显示审批人 by:Leftyer dt:2024-08-06 */
     useEffect(() => {
         let cancelled = false;
         void (async () => {
@@ -32,19 +32,19 @@ export default function ApprovalRecordView({ getPage, getUserList }: ApprovalRec
         return () => { cancelled = true; };
     }, [getUserList]);
 
-    /** 构建查询条件 */
+    /** 构建查询条件 by:Leftyer dt:2024-08-06 */
     const buildQuery = useCallback((): ApprovalRecordQuery => { const values = searchForm.getFieldsValue(); return queryOf<ApprovalRecordQuery>({ bizIdLike: values.keyword, approvalAction: values.approvalAction, pageIndex: page, pageSize }); }, [page, pageSize, searchForm]);
 
-    /** 加载分页列表 */
+    /** 加载分页列表 by:Leftyer dt:2024-08-06 */
     const loadData = useCallback(() => loadPage(async () => resData<{ list?: ApprovalRecord[]; total?: number }>(await getPage(buildQuery()))), [buildQuery, getPage, loadPage]);
 
-    /** 分页变化时重新加载 */
+    /** 分页变化时重新加载 by:Leftyer dt:2024-08-06 */
     useEffect(() => void loadData(), [loadData]);
 
-    /** 审批人显示名 */
+    /** 审批人显示名 by:Leftyer dt:2024-08-06 */
     const userName = (id?: string): string => (id ? userNames[id] ?? id.slice(0, 8) : PLACEHOLDER.UNKNOWN_USER);
 
-    /** 表格列定义 */
+    /** 表格列定义 by:Leftyer dt:2024-08-06 */
     const columns: TableProps<ApprovalRecord>['columns'] = [indexColumn(page, pageSize),
     { title: '业务号', dataIndex: 'bizId', align: 'center', ellipsis: true },
     { title: '审批人', width: 130, align: 'center', ellipsis: true, render: (_, r) => userName(r.approver) },

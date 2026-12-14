@@ -10,36 +10,36 @@ import { usePage, useCrudActions, DetailFooter } from '../../page.js';
 import { ViewStyle } from '../../styles.js';
 import type { LogInfoViewProps, LogQuery, LogRecord } from '../types.js';
 
-/** 导出列定义 */
+/** 导出列定义 by:Leftyer dt:2024-08-06 */
 const exportColumns: ExportColumn[] = [{ key: 'logTitle', title: '标题', width: 24 }, { key: 'logDescription', title: '描述', width: 32 }, { key: 'operator', title: '操作人', width: 14 }, { key: 'logLevel', title: '级别', width: 10 }, { key: 'logType', title: '类型', width: 10 }, { key: 'ctime', title: '时间', width: 20 }, { key: 'remark', title: '备注', width: 100 }];
 
-/** 主组件 */
+/** 主组件 by:Leftyer dt:2024-08-06 */
 export default function LogInfoView({ can, getPage, getList, remove, batchRemove, exportFn, exportAndSaveFn, saveFileBoxFn }: LogInfoViewProps): ReactNode {
     const store = usePage<LogRecord>();
     const { data, total, page, pageSize, loading, selectedRowKeys, setSelectedRowKeys, modalRecord, exportOpen, setExportOpen, searchForm, handlePageChange, handleSearch, handleReset, openModal, closeModal, isDetail, loadPage } = store;
 
-    /** 构建查询条件 */
+    /** 构建查询条件 by:Leftyer dt:2024-08-06 */
     const buildQuery = useCallback((isExport = false): LogQuery => { const values = searchForm.getFieldsValue(); const [start, end] = values.dateRange || []; const base = { ...(values.keyword && { keyword: values.keyword }), ...(values.logLevel && { logLevel: values.logLevel }), ...(values.logType && { logType: values.logType }), ...(start && { ctimeStart: start.format('YYYY-MM-DD HH:mm:ss') }), ...(end && { ctimeEnd: end.endOf('day').format('YYYY-MM-DD HH:mm:ss') }) }; return isExport ? base : { ...base, pageIndex: page, pageSize }; }, [page, pageSize, searchForm]);
 
-    /** 加载分页列表 */
+    /** 加载分页列表 by:Leftyer dt:2024-08-06 */
     const loadData = useCallback(() => loadPage(async () => resData<{ list?: LogRecord[]; total?: number }>(await getPage(buildQuery()))), [buildQuery, getPage, loadPage]);
 
-    /** 分页变化时重新加载 */
+    /** 分页变化时重新加载 by:Leftyer dt:2024-08-06 */
     useEffect(() => void loadData(), [loadData]);
 
-    /** 触发搜索（回到第一页） */
+    /** 触发搜索（回到第一页） by:Leftyer dt:2024-08-06 */
     const onSearch = () => handleSearch(loadData);
 
-    /** 重置筛选条件 */
+    /** 重置筛选条件 by:Leftyer dt:2024-08-06 */
     const onReset = () => handleReset(loadData);
 
-    /** 导出数据转换 */
+    /** 导出数据转换 by:Leftyer dt:2024-08-06 */
     const fetchExportData = async (): Promise<Record<string, unknown>[]> => { try { const query = selectedRowKeys.length > 0 ? { idIn: selectedRowKeys.map(String) } : buildQuery(true); const res = await getList(query); const list = dtoRows<LogRecord>(resData(res)); return list.map(r => ({ logTitle: r.logTitle ?? '', logDescription: r.logDescription ?? '', operator: r.operatorInfo?.accountNo || '-', logLevel: mapText(LEVEL_MAP, r.logLevel), logType: mapText(TYPE_MAP, r.logType), ctime: formatDateTime(r.ctime), remark: r.remark ?? '' })); } catch (e) { failToast(e, '导出数据拉取失败'); return []; } };
 
-    /** 单删/批删公共实现 */
+    /** 单删/批删公共实现 by:Leftyer dt:2024-08-06 */
     const { handleDelete, handleBatchDelete } = useCrudActions(store, { remove, batchRemove, reload: loadData });
 
-    /** 表格列定义 */
+    /** 表格列定义 by:Leftyer dt:2024-08-06 */
     const columns: TableProps<LogRecord>['columns'] = [indexColumn(page, pageSize),
     { title: '标题', dataIndex: 'logTitle', align: 'center', width: 100, ellipsis: true },
     { title: '描述', dataIndex: 'logDescription', align: 'center', ellipsis: true },

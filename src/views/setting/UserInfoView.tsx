@@ -12,81 +12,81 @@ import type { UserInfoViewProps } from '../types.js';
 
 const { TextArea } = Input; const { Text } = Typography;
 
-/** 导出列定义 */
+/** 导出列定义 by:Leftyer dt:2024-08-06 */
 const exportColumns: ExportColumn[] = [{ key: 'accountNo', title: '账号', width: 14 }, { key: 'wkNo', title: '工号', width: 12 }, { key: 'phone', title: '手机号', width: 14 }, { key: 'accountType', title: '类型', width: 12 }, { key: 'isActive', title: '状态', width: 8 }, { key: 'ctime', title: '创建时间', width: 24 }, { key: 'remark', title: '备注', width: 100 }];
 
-/** 关联项去重 */
+/** 关联项去重 by:Leftyer dt:2024-08-06 */
 const distinctOf = (list: UserOrgRoleRecord[], key: 'orgId' | 'roleId' | 'orgName' | 'roleName'): string[] => [...new Set(list.map(item => item[key]).filter((value): value is string => typeof value === 'string' && value.length > 0))];
 
-/** 导出拉取上限 */
+/** 导出拉取上限 by:Leftyer dt:2024-08-06 */
 const EXPORT_PAGE_SIZE = 100000;
 
-/** 过滤组织树 */
+/** 过滤组织树 by:Leftyer dt:2024-08-06 */
 const filterOrgTree = (nodes: TreeOption[], kw: string): TreeOption[] => nodes.reduce<TreeOption[]>((acc, node) => { const children = node.children ? filterOrgTree(node.children, kw) : []; if (node.title.toLowerCase().includes(kw.toLowerCase()) || children.length) { acc.push({ ...node, children: children.length ? children : undefined }); } return acc; }, []);
 
-/** 主组件 */
+/** 主组件 by:Leftyer dt:2024-08-06 */
 export default function UserInfoView({ can, currentUserId, getPage, add, edit, remove, batchRemove, getOrgRole, getOrgList, getRoleList, bindOrgRoles, upAvatar, exportFn, exportAndSaveFn, saveFileBoxFn }: UserInfoViewProps): ReactNode {
     const store = usePage<UserRecord>();
     const { data, setData, total, page, pageSize, loading, selectedRowKeys, setSelectedRowKeys, exportOpen, setExportOpen, searchForm, editForm, handlePageChange, handleSearch, handleReset, openModal, closeModal, isDetail, isAdd, isEdit, modalRecord, setSaving, saving, loadPage } = store;
 
-    /** 详情弹窗的组织名称列表 */
+    /** 详情弹窗的组织名称列表 by:Leftyer dt:2024-08-06 */
     const [detailOrgs, setDetailOrgs] = useState<string[]>([]);
 
-    /** 详情弹窗的角色名称列表 */
+    /** 详情弹窗的角色名称列表 by:Leftyer dt:2024-08-06 */
     const [detailRoles, setDetailRoles] = useState<string[]>([]);
 
-    /** 组织设置请求序号 */
+    /** 组织设置请求序号 by:Leftyer dt:2024-08-06 */
     const orgSeqRef = useRef(0);
 
-    /** 详情请求序号 */
+    /** 详情请求序号 by:Leftyer dt:2024-08-06 */
     const detailSeqRef = useRef(0);
 
-    /** 组织设置弹窗开关 */
+    /** 组织设置弹窗开关 by:Leftyer dt:2024-08-06 */
     const [orgModalVisible, setOrgModalVisible] = useState(false);
 
-    /** 组织设置弹窗当前用户 */
+    /** 组织设置弹窗当前用户 by:Leftyer dt:2024-08-06 */
     const [orgModalUser, setOrgModalUser] = useState<UserRecord | null>(null);
 
-    /** 组织设置弹窗加载中 */
+    /** 组织设置弹窗加载中 by:Leftyer dt:2024-08-06 */
     const [orgModalLoading, setOrgModalLoading] = useState(false);
 
-    /** 已选组织 keys */
+    /** 已选组织 keys by:Leftyer dt:2024-08-06 */
     const [targetOrgKeys, setTargetOrgKeys] = useState<string[]>([]);
 
-    /** 组织搜索词 */
+    /** 组织搜索词 by:Leftyer dt:2024-08-06 */
     const [orgSearchText, setOrgSearchText] = useState('');
 
-    /** 组织树数据 */
+    /** 组织树数据 by:Leftyer dt:2024-08-06 */
     const [orgTreeData, setOrgTreeData] = useState<TreeOption[]>([]);
 
-    /** 全部角色 */
+    /** 全部角色 by:Leftyer dt:2024-08-06 */
     const [allRoles, setAllRoles] = useState<{ id: string; roleName?: string; roleCode?: string }[]>([]);
 
-    /** 勾选角色 ids */
+    /** 勾选角色 ids by:Leftyer dt:2024-08-06 */
     const [selectedRoleIds, setSelectedRoleIds] = useState<string[]>([]);
 
-    /** 头像编辑弹窗开关 */
+    /** 头像编辑弹窗开关 by:Leftyer dt:2024-08-06 */
     const [avatarModalVisible, setAvatarModalVisible] = useState(false);
 
-    /** 头像编辑弹窗当前用户 */
+    /** 头像编辑弹窗当前用户 by:Leftyer dt:2024-08-06 */
     const [avatarUser, setAvatarUser] = useState<UserRecord | null>(null);
 
-    /** 头像 base64 */
+    /** 头像 base64 by:Leftyer dt:2024-08-06 */
     const [avatarSrc, setAvatarSrc] = useState<string | undefined>(undefined);
 
-    /** 头像上传中 */
+    /** 头像上传中 by:Leftyer dt:2024-08-06 */
     const [avatarUploading, setAvatarUploading] = useState(false);
 
-    /** 头像悬停遮罩 */
+    /** 头像悬停遮罩 by:Leftyer dt:2024-08-06 */
     const [avatarHover, setAvatarHover] = useState(false);
 
-    /** 用户头像原始路径 */
+    /** 用户头像原始路径 by:Leftyer dt:2024-08-06 */
     const avatarPathsRef = useRef(new Map<string, string>());
 
-    /** 头像缓存 */
+    /** 头像缓存 by:Leftyer dt:2024-08-06 */
     const avatarSrcCacheRef = useRef(new Map<string, string>());
 
-    /** 读取头像 */
+    /** 读取头像 by:Leftyer dt:2024-08-06 */
     const resolveAvatar = async (path?: string): Promise<string> => {
         if (!path) return '';
         const cached = avatarSrcCacheRef.current.get(path);
@@ -96,7 +96,7 @@ export default function UserInfoView({ can, currentUserId, getPage, add, edit, r
         return src;
     };
 
-    /** 头像上传 */
+    /** 头像上传 by:Leftyer dt:2024-08-06 */
     const handleAvatarUpload = async (file: File) => {
         if (!avatarUser) return;
         setAvatarUploading(true);
@@ -120,7 +120,7 @@ export default function UserInfoView({ can, currentUserId, getPage, add, edit, r
         }
     };
 
-    /** 构建查询条件 */
+    /** 构建查询条件 by:Leftyer dt:2024-08-06 */
     const buildQuery = useCallback((isExport = false): Record<string, unknown> => {
         const values = searchForm.getFieldsValue();
         const keyword = (values.keyword || '').trim();
@@ -128,7 +128,7 @@ export default function UserInfoView({ can, currentUserId, getPage, add, edit, r
         return isExport ? base : { ...base, pageIndex: page, pageSize };
     }, [page, pageSize, searchForm]);
 
-    /** 加载列表 */
+    /** 加载列表 by:Leftyer dt:2024-08-06 */
     const loadData = useCallback(() => loadPage(async () => {
         const res = await getPage(buildQuery());
         if (res?.code !== 1 || !res.data) { message.error(res?.message || '加载用户列表失败'); return undefined; }
@@ -138,16 +138,16 @@ export default function UserInfoView({ can, currentUserId, getPage, add, edit, r
         return { total: payload.total, list: await Promise.all(list.map(async r => ({ ...r, avatar: await resolveAvatar(r.avatar) }))) };
     }), [buildQuery, getPage, loadPage]);
 
-    /** 分页变化时重新加载 */
+    /** 分页变化时重新加载 by:Leftyer dt:2024-08-06 */
     useEffect(() => void loadData(), [loadData]);
 
-    /** 触发搜索（回到第一页） */
+    /** 触发搜索（回到第一页） by:Leftyer dt:2024-08-06 */
     const onSearch = () => handleSearch(loadData);
 
-    /** 重置筛选条件 */
+    /** 重置筛选条件 by:Leftyer dt:2024-08-06 */
     const onReset = () => handleReset(loadData);
 
-    /** 导出数据转换 */
+    /** 导出数据转换 by:Leftyer dt:2024-08-06 */
     const fetchExportData = async (): Promise<Record<string, unknown>[]> => {
         try {
             const res = await getPage(selectedRowKeys.length > 0 ? { idIn: selectedRowKeys.map(String) } : { ...buildQuery(true), pageIndex: 1, pageSize: EXPORT_PAGE_SIZE });
@@ -160,7 +160,7 @@ export default function UserInfoView({ can, currentUserId, getPage, add, edit, r
         }
     };
 
-    /** 提交新增/编辑 */
+    /** 提交新增/编辑 by:Leftyer dt:2024-08-06 */
     const handleSubmit = async () => {
         try {
             setSaving(true);
@@ -179,10 +179,10 @@ export default function UserInfoView({ can, currentUserId, getPage, add, edit, r
         }
     };
 
-    /** 单删/批删公共实现 */
+    /** 单删/批删公共实现 by:Leftyer dt:2024-08-06 */
     const { handleDelete, handleBatchDelete } = useCrudActions(store, { remove, batchRemove, reload: loadData });
 
-    /** 加载组织树 */
+    /** 加载组织树 by:Leftyer dt:2024-08-06 */
     const loadOrgTree = async () => {
         try {
             const res = await getOrgList(); const list = dtoRows<{ id: string; orgName?: string; orgCode?: string; sortOrder?: number }>(resData(res));
@@ -191,10 +191,10 @@ export default function UserInfoView({ can, currentUserId, getPage, add, edit, r
         } catch (e) { failToast(e, '加载组织树失败'); setOrgTreeData([]); }
     };
 
-    /** 加载全部角色 */
+    /** 加载全部角色 by:Leftyer dt:2024-08-06 */
     const loadAllRoles = async () => { try { const res = await getRoleList(); setAllRoles(dtoRows<{ id: string; roleName?: string; roleCode?: string }>(resData(res))); } catch (e) { failToast(e, '加载角色失败'); setAllRoles([]); } };
 
-    /** 打开组织设置弹窗 */
+    /** 打开组织设置弹窗 by:Leftyer dt:2024-08-06 */
     const showOrgSetting = async (record: UserRecord) => {
         const seq = ++orgSeqRef.current;
         setOrgModalUser(record);
@@ -217,7 +217,7 @@ export default function UserInfoView({ can, currentUserId, getPage, add, edit, r
         }
     };
 
-    /** 保存组织角色绑定 */
+    /** 保存组织角色绑定 by:Leftyer dt:2024-08-06 */
     const handleOrgSave = async () => {
         if (!orgModalUser) return;
         if (!targetOrgKeys.length || !selectedRoleIds.length) { message.warning('请至少选择一个组织和一个角色'); return; }
@@ -233,7 +233,7 @@ export default function UserInfoView({ can, currentUserId, getPage, add, edit, r
         }
     };
 
-    /** 获取组织标题 */
+    /** 获取组织标题 by:Leftyer dt:2024-08-06 */
     const getOrgTitle = (key: string): string => {
         const find = (nodes: TreeOption[]): string => {
             for (const n of nodes) {
@@ -246,10 +246,10 @@ export default function UserInfoView({ can, currentUserId, getPage, add, edit, r
         return find(orgTreeData);
     };
 
-    /** 获取角色名称 */
+    /** 获取角色名称 by:Leftyer dt:2024-08-06 */
     const getRoleName = (id: string): string => allRoles.find(r => r.id === id)?.roleName || id;
 
-    /** 打开详情 */
+    /** 打开详情 by:Leftyer dt:2024-08-06 */
     const showDetail = async (record: UserRecord) => {
         const seq = ++detailSeqRef.current;
         openModal('detail', record);
@@ -269,7 +269,7 @@ export default function UserInfoView({ can, currentUserId, getPage, add, edit, r
         }
     };
 
-    /** 表格列定义 */
+    /** 表格列定义 by:Leftyer dt:2024-08-06 */
     const columns: TableProps<UserRecord>['columns'] = [indexColumn(page, pageSize),
     { title: '头像', width: 52, align: 'center', render: (_, r) => (<Tooltip title={currentUserId === r.id ? '点击修改头像' : '仅可修改自己的头像'}><div onClick={() => { if (currentUserId !== r.id) { message.warning('暂无权限修改'); return; } setAvatarUser(r); setAvatarSrc(r.avatar || undefined); setAvatarModalVisible(true); setAvatarHover(false); }} style={ViewStyle.userAvatarCell(currentUserId === r.id)}><Avatar size={32} src={r.avatar || undefined} icon={<UserOutlined />} style={ViewStyle.avatarBg(!!r.avatar)} /></div></Tooltip>) },
     { title: '账号', dataIndex: 'accountNo', align: 'center', ellipsis: true, render: t => <strong>{t}</strong> },

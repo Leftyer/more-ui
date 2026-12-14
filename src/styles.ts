@@ -4,29 +4,29 @@ import type { CSSProperties } from 'react';
 import { COLOR, ELLIPSIS, TOKEN as C, WIDTH_240 } from './tokens.js';
 
 
-/** 右键菜单项基础样式 */
+/** 右键菜单项基础样式 by:Leftyer dt:2024-08-06 */
 const contextMenuItemBase: CSSProperties = { padding: '6px 12px', cursor: 'pointer', fontSize: 13 };
 
-/** 窗口按钮基础样式 */
+/** 窗口按钮基础样式 by:Leftyer dt:2024-08-06 */
 const windowButtonBase: CSSProperties = { height: 24, lineHeight: '24px', border: 'none', background: C.TRANSPARENT, padding: '0 8px', fontSize: 14, display: 'flex', alignItems: 'center', justifyContent: 'center', color: C.BLACK };
 
-/** 头像底色 */
+/** 头像底色 by:Leftyer dt:2024-08-06 */
 const avatarBgBase = (hasAvatar: boolean): CSSProperties => ({ backgroundColor: hasAvatar ? C.BORDER_LIGHT : C.AVATAR_BLUE });
 
-/** 描述标签样式 */
+/** 描述标签样式 by:Leftyer dt:2024-08-06 */
 const descLabelBase: CSSProperties = { width: 90, fontWeight: 500 };
 
-/** 升级版本号样式 */
+/** 升级版本号样式 by:Leftyer dt:2024-08-06 */
 const upgradeVersionValueBase: CSSProperties = { fontSize: 16, fontWeight: 600, color: C.TXT_MAIN };
 
-/** 样式表中允许的条目 */
+/** 样式表中允许的条目 by:Leftyer dt:2024-08-06 */
 type StyleEntry = CSSProperties | ((...args: never[]) => unknown);
 
-/** 页面级样式集合 */
+/** 页面级样式集合 by:Leftyer dt:2024-08-06 */
 export const ViewStyle = {
     bodyStyles: (body: CSSProperties) => ({ body }),
 
-    /** ===================== 1. 登录页 ===================== */
+    /** ===================== 1. 登录页 ===================== by:Leftyer dt:2024-08-06 */
     loginPage: { width: '100%', height: '100%', display: 'flex' },
     loginShell: { width: '100%', height: '100%', display: 'flex', background: C.WHITE },
     loginLeft: { flex: '1.3 1 0', background: 'url(/login_bg.png) center / cover no-repeat', minWidth: 0, cursor: 'pointer' },
@@ -38,11 +38,11 @@ export const ViewStyle = {
     captcha: { borderRadius: 6, cursor: 'pointer', border: '1px solid #e5e7eb', flexShrink: 0 },
     remember: { display: 'flex', justifyContent: 'space-between', alignItems: 'center' },
 
-    /** ===================== 2. 主页骨架 ===================== */
+    /** ===================== 2. 主页骨架 ===================== by:Leftyer dt:2024-08-06 */
     homePage: { width: '100vw', height: '100vh', minWidth: 1024, minHeight: 768, overflow: 'hidden', display: 'flex', flexDirection: 'column' },
     homeBody: { flex: 1, minHeight: 0 },
 
-    /** ===================== 3. 顶部栏 ===================== */
+    /** ===================== 3. 顶部栏 ===================== by:Leftyer dt:2024-08-06 */
     header: { background: C.WHITE, padding: 0, height: 24, lineHeight: '24px', position: 'sticky', top: 0, zIndex: 1000 },
     headerRow: { height: '100%', margin: 0 },
     headerCol: { display: 'flex', alignItems: 'center', height: 24 },
@@ -54,13 +54,13 @@ export const ViewStyle = {
     profileButton: (): CSSProperties => ({ ...windowButtonBase, gap: 4 }),
     headerUserName: { fontSize: 12, maxWidth: 80, ...ELLIPSIS },
 
-    /** ===================== 4. 标签栏 ===================== */
+    /** ===================== 4. 标签栏 ===================== by:Leftyer dt:2024-08-06 */
     tabLabel: { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '0 4px', height: '100%', boxSizing: 'border-box' },
     contextMenu: (x: number, y: number): CSSProperties => ({ position: 'fixed', top: y, left: x, background: C.WHITE, border: `1px solid ${C.BORDER_GRAY}`, borderRadius: 6, boxShadow: '0 2px 8px rgba(0,0,0,0.15)', zIndex: 9999, padding: '4px 0', minWidth: 120 }),
     contextMenuItem: contextMenuItemBase,
     contextMenuItemHover: { ...contextMenuItemBase, backgroundColor: C.HOVER_BG },
 
-    /** ===================== 5. 工具布局 ===================== */
+    /** ===================== 5. 工具布局 ===================== by:Leftyer dt:2024-08-06 */
     kitRoot: { width: '100%', height: '100%', overflow: 'hidden', display: 'flex', flexDirection: 'column' },
     kitHeader: { height: 32, backgroundColor: C.LIGHT_BLUE, flexShrink: 0, display: 'flex', alignItems: 'flex-end', borderBottom: '1px solid #dcdcdc' },
     kitIconBar: { width: 64, backgroundColor: C.LIGHT_BLUE, display: 'flex', flexDirection: 'column', alignItems: 'center', paddingTop: 8, paddingBottom: 8, fontSize: 20, color: C.TXT_MAIN, flexShrink: 0, overflow: 'hidden' },
@@ -74,7 +74,7 @@ export const ViewStyle = {
     tabBarStyle: { margin: 0, height: '100%' },
     kitContentBase: { flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden' },
 
-    /** ===================== 6. 用户信息 ===================== */
+    /** ===================== 6. 用户信息 ===================== by:Leftyer dt:2024-08-06 */
     userMeta: { fontSize: 12, color: '#888', marginLeft: 8 },
     avatarUploadBox: { position: 'relative', display: 'inline-block', cursor: 'pointer' },
     avatarHoverMask: { position: 'absolute', inset: 0, borderRadius: '50%', background: 'rgba(0,0,0,0.45)', color: C.WHITE, display: 'flex', alignItems: 'center', justifyContent: 'center' },
@@ -83,7 +83,7 @@ export const ViewStyle = {
     avatarBig: (hasSrc: boolean): CSSProperties => ({ ...avatarBgBase(hasSrc), border: hasSrc ? `3px solid ${C.SUCCESS}` : `3px solid ${C.BORDER}`, boxShadow: hasSrc ? '0 0 0 4px rgba(82,196,26,0.1)' : '0 2px 8px rgba(0,0,0,0.1)' }),
     avatarName: { fontSize: 14 },
 
-    /** ===================== 7. 通用页 ===================== */
+    /** ===================== 7. 通用页 ===================== by:Leftyer dt:2024-08-06 */
     page: { display: 'flex', flexDirection: 'column', height: '100%', padding: 16, background: C.MAIN_BG, boxSizing: 'border-box' },
     toolbarCard: { borderRadius: 10, marginBottom: 16 },
     tableCard: { borderRadius: 10, flex: 1, overflow: 'auto' },
@@ -97,7 +97,7 @@ export const ViewStyle = {
     fullWidth: { width: '100%' },
     actionBtn: { padding: '0 4px', height: 22, fontSize: 13 },
 
-    /** ===================== 8. 树 ===================== */
+    /** ===================== 8. 树 ===================== by:Leftyer dt:2024-08-06 */
     treeRow: { display: 'flex', alignItems: 'center' },
     treeNodeIcon: { marginRight: 8, color: C.BLUE },
     treeNodeTitle: { marginRight: 8 },
@@ -108,7 +108,7 @@ export const ViewStyle = {
     tagCode: { fontSize: 10 },
     emptyBox: { textAlign: 'center', padding: 40, color: C.TXT_SEC },
 
-    /** ===================== 9. 权限设置 ===================== */
+    /** ===================== 9. 权限设置 ===================== by:Leftyer dt:2024-08-06 */
     permModalBody: { maxHeight: '70vh', overflow: 'auto' },
     permStatsBar: { marginBottom: 16, padding: '8px 12px', background: C.BG_SOFT, borderRadius: 4 },
     permPanel: { display: 'flex', gap: 16 },
@@ -123,7 +123,7 @@ export const ViewStyle = {
     deptLabel: { marginBottom: 8, fontWeight: 500 },
     deptWarn: { marginTop: 8, fontSize: 12, color: C.ERROR },
 
-    /** ===================== 10. 组织/角色 ===================== */
+    /** ===================== 10. 组织/角色 ===================== by:Leftyer dt:2024-08-06 */
     orgSearchBox: { marginBottom: 8 },
     orgEmpty: { padding: 16, textAlign: 'center', color: C.TXT_SEC },
     cardBodyFlush: { padding: 0 },
@@ -134,7 +134,7 @@ export const ViewStyle = {
     bindRow: { marginBottom: 4 },
     bindArrow: { margin: '0 6px' },
 
-    /** ===================== 11. 头像弹窗 ===================== */
+    /** ===================== 11. 头像弹窗 ===================== by:Leftyer dt:2024-08-06 */
     avatarModalBody: { padding: '16px 0' },
     avatarPreviewCol: { textAlign: 'center' },
     avatarPreviewBox: { position: 'relative', display: 'inline-block' },
@@ -144,15 +144,15 @@ export const ViewStyle = {
     uploadHint: { marginTop: 8 },
     uploadLink: { color: C.AVATAR_BLUE },
 
-    /** ===================== 12. 日志/文案 ===================== */
+    /** ===================== 12. 日志/文案 ===================== by:Leftyer dt:2024-08-06 */
     logDescArea: { background: C.TRANSPARENT, padding: 0, resize: 'none' },
     boldText: { fontWeight: 'bold' },
     mediumText: { fontWeight: 500 },
 
-    /** ===================== 13. 描述 ===================== */
+    /** ===================== 13. 描述 ===================== by:Leftyer dt:2024-08-06 */
     descriptionStyles: () => ({ label: descLabelBase }),
 
-    /** ===================== 14. 导出弹窗 ===================== */
+    /** ===================== 14. 导出弹窗 ===================== by:Leftyer dt:2024-08-06 */
     exportCardGrid: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10, marginTop: 8, marginBottom: 16 },
     exportStepTitle: { marginBottom: 4 },
     exportStepTitleText: { fontSize: 13 },
@@ -171,7 +171,7 @@ export const ViewStyle = {
     tagMarginLeft: { marginLeft: 4 },
     tagStrong: { fontWeight: 600 },
 
-    /** ===================== 15. 升级弹窗 ===================== */
+    /** ===================== 15. 升级弹窗 ===================== by:Leftyer dt:2024-08-06 */
     upgradeModalBody: { padding: '24px 24px 20px' },
     upgradeCheckingBox: { display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '32px 0' },
     upgradeCheckingText: { color: C.TXT_LIGHT, marginTop: 16 },
@@ -179,7 +179,7 @@ export const ViewStyle = {
     upgradeIcon: (hasUpdate: boolean): CSSProperties => ({ width: 64, height: 64, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 32, marginBottom: 16, background: hasUpdate ? 'linear-gradient(135deg, #fff1e6 0%, #ffe0c4 100%)' : 'linear-gradient(135deg, #e6f7e6 0%, #c4f0c4 100%)', color: hasUpdate ? C.WARNING : C.SUCCESS }),
     upgradeStatusText: (hasUpdate: boolean): CSSProperties => ({ fontSize: 14, fontWeight: 500, color: hasUpdate ? C.WARNING : C.SUCCESS, marginBottom: 4 }),
 
-    /** 检查失败态 */
+    /** 检查失败态 by:Leftyer dt:2024-08-06 */
     upgradeFailIcon: { width: 64, height: 64, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 32, marginBottom: 16, background: 'linear-gradient(135deg, #fff1f0 0%, #ffd6d6 100%)', color: C.ERROR } as CSSProperties,
     upgradeFailText: { fontSize: 14, fontWeight: 500, color: C.ERROR, marginBottom: 8 } as CSSProperties,
     upgradeFailReason: { fontSize: 12, color: C.TXT_SEC, textAlign: 'center', marginBottom: 16, wordBreak: 'break-all', padding: '0 8px' } as CSSProperties,
@@ -193,20 +193,20 @@ export const ViewStyle = {
     upgradeBtnRow: { display: 'flex', gap: 8, width: '100%', marginTop: 8 },
     upgradeCloseBtn: { borderRadius: 6 },
 
-    /** ===================== 16. 空页面提示 ===================== */
+    /** ===================== 16. 空页面提示 ===================== by:Leftyer dt:2024-08-06 */
     emptyPageTip: { padding: 24, textAlign: 'center', color: C.TXT_SEC },
 
-    /** ===================== 17. 用户头像单元格 ===================== */
+    /** ===================== 17. 用户头像单元格 ===================== by:Leftyer dt:2024-08-06 */
     userAvatarCell: (canEdit: boolean): CSSProperties => ({ display: 'inline-block', cursor: canEdit ? 'pointer' : 'not-allowed', opacity: canEdit ? 1 : 0.5 }),
 
-    /** ===================== 18. 活动栏 ===================== */
+    /** ===================== 18. 活动栏 ===================== by:Leftyer dt:2024-08-06 */
     viewNavIcon: (active: boolean): CSSProperties => ({ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 3, width: 46, height: 46, margin: '4px auto', borderRadius: 10, boxSizing: 'border-box', cursor: 'pointer', fontSize: 18, transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)', backgroundColor: active ? C.WHITE : C.TRANSPARENT, color: active ? C.PRIMARY : C.TXT_MAIN, boxShadow: active ? '0 4px 12px rgba(22, 119, 255, 0.15)' : 'none' }),
     viewNavLabel: { fontSize: 10, lineHeight: 1.1, maxWidth: 44, ...ELLIPSIS },
     viewNavGlyph: { fontSize: 18, lineHeight: 1 },
     viewSiderRoot: { padding: '8px 0' },
     viewMenu: { borderRight: 0, background: C.TRANSPARENT },
 
-    /** ===================== 19. 工作台 ===================== */
+    /** ===================== 19. 工作台 ===================== by:Leftyer dt:2024-08-06 */
     dashboardHeroCard: { textAlign: 'center', marginBottom: 16 },
     dashboardTitle: { marginBottom: 8 },
     dashboardSubtitle: { fontSize: 15 },
@@ -214,15 +214,15 @@ export const ViewStyle = {
     cardFullHeight: { height: '100%' },
     dashboardModuleDesc: { marginTop: 4, marginBottom: 0 },
     dividerCompact: { margin: '8px 0' },
-    /** 审批节点编辑行 */
+    /** 审批节点编辑行 by:Leftyer dt:2024-08-06 */
     approvalNodeRow: { display: 'flex', gap: 8, alignItems: 'flex-start', marginBottom: 8 },
-    /** 审批节点编辑列 */
+    /** 审批节点编辑列 by:Leftyer dt:2024-08-06 */
     approvalNodeCol: { flex: 1 },
     approvalNodeName: { flex: '1.1 1 0' },
     approvalNodeType: { flex: '0.8 1 0' },
     approvalNodeApprover: { flex: '1.5 1 0' }
 } satisfies Record<string, StyleEntry>;
 
-/** 右侧 Tooltip 定位参数 */
+/** 右侧 Tooltip 定位参数 by:Leftyer dt:2024-08-06 */
 export const TOOLTIP_RIGHT = { placement: 'right' as const };
 
