@@ -35,10 +35,16 @@ interface HeaderLayoutProps {
     windowButtons?: boolean;
     /** 产品名兜底，接口取不到时使用 by:Leftyer dt:2024-08-06 */
     productName?: string;
+    /** 版本号字典键，传入后优先按字典读取，未配置时回落系统信息 by:Leftyer dt:2024-08-06 */
+    versionDictKey?: string;
+    /** 首屏窗口尺寸，桌面端传入后调用 setWindowSize by:Leftyer dt:2024-08-06 */
+    windowSize?: { width: number; height: number };
+    /** 是否显示恢复初始化入口，默认显示 by:Leftyer dt:2024-08-06 */
+    showReset?: boolean;
 }
 
 /** 主组件 by:Leftyer dt:2024-08-06 */
-export default function HeaderLayout({ user, onLogout, onPasswordChanged, onAvatarChange, resetModules, resetExtraText, windowButtons = false, productName: fallbackName = 'more' }: HeaderLayoutProps): ReactNode {
+export default function HeaderLayout({ user, onLogout, onPasswordChanged, onAvatarChange, resetModules, resetExtraText, windowButtons = false, productName: fallbackName = 'more', versionDictKey, windowSize, showReset = true }: HeaderLayoutProps): ReactNode {
     /** 当前组织上下文 by:Leftyer dt:2024-08-06 */
     const { currentOrg, setCurrentOrg } = useCurrentOrg();
 
@@ -80,10 +86,31 @@ export default function HeaderLayout({ user, onLogout, onPasswordChanged, onAvat
     }, [onLogout, resetExtraText, resetModules]);
 
     /** 首屏取产品信息并设置窗口标题 by:Leftyer dt:2024-08-06 */
-    useEffect(() => { let cancelled = false; void (async () => { let title = fallbackName; try { const res = await transport().getSysInfo?.(); if (res?.code === 1 && res.data) { title = res.data.productName || fallbackName; if (!cancelled) { setProductName(title); setCurrentVersion(res.data.currentVersion || '离线'); } } } catch (e) { console.error('获取系统信息失败：', e); } if (!cancelled) void transport().setWindowTitle?.(title); })(); return () => { cancelled = true; }; }, [fallbackName]);
+    const winWidth = windowSize?.width; const winHeight = windowSize?.height;
+    useEffect(() => {
+        let cancelled = false;
+        void (async () => {
+            let title = fallbackName;
+            try {
+                const res = await transport().getSysInfo?.();
+                if (res?.code === 1 && res.data) { title = res.data.productName || fallbackName; if (!cancelled) { setProductName(title); setCurrentVersion(res.data.currentVersion || '离线'); } }
+                /** 版本号优先取数据字典，字典未配置时保留系统信息回填 by:Leftyer dt:2024-08-06 */
+                if (versionDictKey) { const dict = await transport().getDictList?.({ dickey: versionDictKey }); if (!cancelled && dict?.code === 1 && dict.data && dict.data.length > 0) setCurrentVersion(dict.data[0].dicVal || '离线'); }
+            } catch (e) { console.error('获取系统信息失败：', e); }
+            if (cancelled) return;
+            void transport().setWindowTitle?.(title);
+            if (winWidth && winHeight) void transport().setWindowSize?.(winWidth, winHeight);
+        })();
+        return () => { cancelled = true; };
+    }, [fallbackName, versionDictKey, winWidth, winHeight]);
 
     /** 右上角下拉菜单项 by:Leftyer dt:2024-08-06 */
-    const menuItems = useMemo(() => [{ key: 'upPwd', icon: <KeyOutlined />, label: '修改密码', onClick: () => setUpUpPwdOpen(true) }, { key: 'reset', icon: <ReloadOutlined />, label: '恢复初始化', onClick: handleReset }, { key: 'checkUpdate', icon: <CloudDownloadOutlined />, label: '检查新版本', onClick: () => setUpgradeOpen(true) }, { type: 'divider' as const }, { key: 'logout', icon: <LogoutOutlined />, danger: true, label: '退出登录', onClick: () => void onLogout() }], [handleReset, onLogout]);
+    const menuItems = useMemo(() => [
+        { key: 'upPwd', icon: <KeyOutlined />, label: '修改密码', onClick: () => setUpUpPwdOpen(true) },
+        ...(showReset ? [{ key: 'reset', icon: <ReloadOutlined />, label: '恢复初始化', onClick: handleReset }] : []),
+        { key: 'checkUpdate', icon: <CloudDownloadOutlined />, label: '检查新版本', onClick: () => setUpgradeOpen(true) },
+        { type: 'divider' as const },
+        { key: 'logout', icon: <LogoutOutlined />, danger: true, label: '退出登录', onClick: () => void onLogout() }], [handleReset, onLogout, showReset]);
 
     return (<><Header style={ViewStyle.header}>
         <Row justify="space-between" align="middle" style={ViewStyle.headerRow}>

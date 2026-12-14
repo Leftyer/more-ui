@@ -28,6 +28,10 @@ export interface MoreTransport {
     boxControl?: (cmd: string) => Promise<void>;
     /** 设置窗口标题 by:Leftyer dt:2024-08-06 */
     setWindowTitle?: (title: string) => Promise<void>;
+    /** 设置窗口尺寸，桌面端实现，Web 端不实现 by:Leftyer dt:2024-08-06 */
+    setWindowSize?: (width: number, height: number) => Promise<void>;
+    /** 数据字典列表，用于按字典键读取版本号等配置 by:Leftyer dt:2024-08-06 */
+    getDictList?: (query: { dickey?: string }) => Promise<APIResult<{ dicVal?: string }[]>>;
     /** 按模块重建种子数据 by:Leftyer dt:2024-08-06 */
     resetModules?: (modules: string[]) => Promise<APIResult>;
     /** 修改密码 by:Leftyer dt:2024-08-06 */
