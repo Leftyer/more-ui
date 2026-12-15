@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Layout, Row, Col, Button, Space, Modal, Avatar, Dropdown, Select, Typography } from 'antd';
-import { MinusOutlined, BorderOutlined, CloseOutlined, MoreOutlined, KeyOutlined, UserOutlined, LogoutOutlined, CloudDownloadOutlined, ReloadOutlined } from '@ant-design/icons';
+import { HomeOutlined, MinusOutlined, BorderOutlined, CloseOutlined, MoreOutlined, KeyOutlined, UserOutlined, LogoutOutlined, CloudDownloadOutlined, ReloadOutlined } from '@ant-design/icons';
 import { ViewStyle } from '../../styles.js';
 import { PLACEHOLDER, type CurrentOrg } from '../../util.js';
 import { failToast, toastCode } from '../../notify.js';
@@ -41,10 +41,12 @@ interface HeaderLayoutProps {
     windowSize?: { width: number; height: number };
     /** 是否显示恢复初始化入口，默认显示 by:Leftyer dt:2024-08-06 */
     showReset?: boolean;
+    /** 主页跳转，传入后渲染「主页」按钮；门户需要回首页，子库单模块场景不传 by:Leftyer dt:2024-08-06 */
+    onNavHome?: () => void;
 }
 
 /** 主组件 by:Leftyer dt:2024-08-06 */
-export default function HeaderLayout({ user, onLogout, onPasswordChanged, onAvatarChange, resetModules, resetExtraText, windowButtons = false, productName: fallbackName = 'more', versionDictKey, windowSize, showReset = true }: HeaderLayoutProps): ReactNode {
+export default function HeaderLayout({ user, onLogout, onPasswordChanged, onAvatarChange, resetModules, resetExtraText, windowButtons = false, productName: fallbackName = 'more', versionDictKey, windowSize, showReset = true, onNavHome }: HeaderLayoutProps): ReactNode {
     /** 当前组织上下文 by:Leftyer dt:2024-08-06 */
     const { currentOrg, setCurrentOrg } = useCurrentOrg();
 
@@ -114,7 +116,7 @@ export default function HeaderLayout({ user, onLogout, onPasswordChanged, onAvat
 
     return (<><Header style={ViewStyle.header}>
         <Row justify="space-between" align="middle" style={ViewStyle.headerRow}>
-            <Col style={ViewStyle.headerCol}><Space size={16} style={ViewStyle.headerSpace}><img src="/logo.png" alt="Logo" style={ViewStyle.logo} onClick={() => window.location.reload()} /><span>{productName}{currentVersion && <span style={ViewStyle.version}>{currentVersion}</span>}</span></Space></Col>
+            <Col style={ViewStyle.headerCol}><Space size={16} style={ViewStyle.headerSpace}><img src="/logo.png" alt="Logo" style={ViewStyle.logo} onClick={() => window.location.reload()} /><span>{productName}{currentVersion && <span style={ViewStyle.version}>{currentVersion}</span>}</span>{onNavHome && <Button icon={<HomeOutlined />} style={ViewStyle.windowButton} onClick={onNavHome}>主页</Button>}</Space></Col>
             <Col style={ViewStyle.headerCol}>
                 <Space size={0} style={ViewStyle.headerSpace}>
                     {orgOptions.length > 0 && (<Select<string> size="small" value={currentOrg?.orgId} onChange={val => setCurrentOrg((user?.orgList ?? []).find(o => o.orgId === val))} options={orgOptions} style={ViewStyle.orgSelect} placement="bottomRight" variant="borderless" />)}
