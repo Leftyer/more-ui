@@ -19,6 +19,9 @@ const descLabelBase: CSSProperties = { width: 90, fontWeight: 500 };
 /** 升级版本号样式 by:Leftyer dt:2024-08-06 */
 const upgradeVersionValueBase: CSSProperties = { fontSize: 16, fontWeight: 600, color: C.TXT_MAIN };
 
+/** 目录树节点基础样式 by:Leftyer dt:2026-12-15 */
+const treeNodeBase: CSSProperties = { display: 'flex', alignItems: 'center', gap: 6, padding: '6px 8px', borderRadius: 4, cursor: 'pointer', fontSize: 13, marginBottom: 2, transition: 'all 0.2s' };
+
 /** 样式表中允许的条目 by:Leftyer dt:2024-08-06 */
 type StyleEntry = CSSProperties | ((...args: never[]) => unknown) | { placement: 'right' };
 
@@ -288,6 +291,26 @@ export const ViewStyle = {
     marginTop12: { marginTop: 12 },
     marginZero: { margin: 0 },
     progressMargin: { marginBottom: 16 },
+    /** 目录树容器：撑满侧栏并可纵向滚动 by:Leftyer dt:2026-12-15 */
+    tree: { width: '100%', height: '100%', padding: '12px 8px', overflowY: 'auto', boxSizing: 'border-box' },
+    /** 目录树子级缩进 by:Leftyer dt:2026-12-15 */
+    treeChild: { paddingLeft: 20 },
+    /** 目录树节点：选中项浅蓝底加粗 by:Leftyer dt:2026-12-15 */
+    treeNode: (selected: boolean): CSSProperties => ({ ...treeNodeBase, backgroundColor: selected ? C.LIGHT_BLUE : C.TRANSPARENT, color: selected ? C.BLACK : C.TXT_MAIN, fontWeight: selected ? 'bold' : 'normal' }),
+    /** 树节点图标着色 by:Leftyer dt:2026-12-15 */
+    nodeIcon: (color: string): CSSProperties => ({ color }),
+    /** 工程树节点：按层级缩进，不叠加选中态 by:Leftyer dt:2026-12-15 */
+    projectNode: (padLeft: number): CSSProperties => ({ ...treeNodeBase, paddingLeft: padLeft }),
+    /** 树内联重命名输入框 by:Leftyer dt:2026-12-15 */
+    inlineRenameInput: { flex: 1, minWidth: 40 },
+    /** 树内联新建行 by:Leftyer dt:2026-12-15 */
+    inlineCreateRow: (padLeft: number): CSSProperties => ({ display: 'flex', alignItems: 'center', gap: 6, padding: '4px 8px', paddingLeft: padLeft + 20 }),
+    /** 树内联新建名称输入框 by:Leftyer dt:2026-12-15 */
+    inlineCreateInput: { flex: 1, minWidth: 80 },
+    /** 树内联新建模板下拉 by:Leftyer dt:2026-12-15 */
+    inlineTemplateSelect: { width: 140, flexShrink: 0 },
+    /** 内容区占位：撑满并居中 by:Leftyer dt:2026-12-15 */
+    placeholder: { height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' },
     tooltipRight: { placement: 'right' as const }
 } satisfies Record<string, StyleEntry>;
 
