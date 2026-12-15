@@ -1,8 +1,9 @@
 /** globalState.tsx 全局状态：页签、组织、头像、菜单 by:Leftyer dt:2024-08-06 */
 
 import { createContext, useCallback, useContext, useEffect, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
+import { FileOutlined } from '@ant-design/icons';
 import { transport } from '../transport.js';
-import { getAvatar, buildMenuTree, toMenuRecords, pruneApproval, isRecord, type CurrentOrg, type GlobalTabItem, type MenuNode } from '../util.js';
+import { getAvatar, buildMenuTree, toMenuRecords, pruneApproval, isRecord, DASHBOARD_TAG, type CurrentOrg, type GlobalTabItem, type MenuNode } from '../util.js';
 
 /** ===================== 1. 页签 ===================== by:Leftyer dt:2024-08-06 */
 
@@ -10,10 +11,16 @@ import { getAvatar, buildMenuTree, toMenuRecords, pruneApproval, isRecord, type 
 interface GlobalTabContextValue {
     openTab: (item: GlobalTabItem) => void;
     closeTab: (key: string) => void;
+    /** 关闭指定页签之外的全部页签，首页与不可关闭项保留 by:Leftyer dt:2024-08-06 */
+    closeOtherTabs: (key: string) => void;
     closeAllTabs: () => void;
     activeTab: string;
     tabs: GlobalTabItem[];
+    /** 重置页签，与 closeAllTabs 同实现，保留独立语义便于调用方区分场景 by:Leftyer dt:2024-08-06 */
+    resetTabs: () => void;
     setActiveTab: (key: string) => void;
+    /** 新建空白页签，供编辑器类模块使用 by:Leftyer dt:2024-08-06 */
+    newBlankTab: () => void;
 }
 
 /** 全局 Tab Context by:Leftyer dt:2024-08-06 */
@@ -42,10 +49,19 @@ export const GlobalTabProvider = ({ children, defaultTab }: GlobalTabProviderPro
     /** 关闭全部 Tab by:Leftyer dt:2024-08-06 */
     const closeAllTabs = useCallback(() => { setTabs(defaultTab ? [defaultTab] : []); setActiveTab(defaultTab?.key ?? ''); }, [defaultTab]);
 
+    /** 关闭指定页签之外的全部页签 by:Leftyer dt:2024-08-06 */
+    const closeOtherTabs = useCallback((key: string) => { setTabs(prev => prev.filter(t => t.key === DASHBOARD_TAG || t.closable === false || t.key === key)); setActiveTab(key); }, []);
+
+    /** 重置页签，语义同关闭全部 by:Leftyer dt:2024-08-06 */
+    const resetTabs = closeAllTabs;
+
+    /** 新建空白页签：key 用时间戳，标签带序号 by:Leftyer dt:2024-08-06 */
+    const newBlankTab = useCallback(() => openTab({ key: Date.now().toString(), label: `未命名-${tabs.length + 1}`, icon: <FileOutlined />, iconColor: '#d46b08' }), [openTab, tabs.length]);
+
     /** 实际激活 key by:Leftyer dt:2024-08-06 */
     const resolvedActive = tabs.some(t => t.key === activeTab) ? activeTab : (tabs[tabs.length - 1]?.key ?? '');
 
-    return <GlobalTabContext value={{ tabs, activeTab: resolvedActive, setActiveTab, openTab, closeTab, closeAllTabs }}>{children}</GlobalTabContext>;
+    return <GlobalTabContext value={{ tabs, activeTab: resolvedActive, setActiveTab, openTab, closeTab, closeOtherTabs, closeAllTabs, resetTabs, newBlankTab }}>{children}</GlobalTabContext>;
 };
 
 /** 全局 Tab Hook by:Leftyer dt:2024-08-06 */
