@@ -36,3 +36,4 @@ export { default as MenuInfoView } from './views/setting/MenuInfoView.js';
 export { default as ApprovalFlowView } from './views/approval/ApprovalFlowView.js';
 export { default as ApprovalTaskView } from './views/approval/ApprovalTaskView.js';
 export { default as ApprovalRecordView } from './views/approval/ApprovalRecordView.js';
+export { default as LoginView, loginAccountKind, type LoginViewProps, type LoginResult } from './views/auth/LoginView.js';
