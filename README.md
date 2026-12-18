@@ -1,5 +1,7 @@
 # @leftyer/ui
 
+**more-ui：定位前端基座 ——长眉罗汉（Abheda）：长眉垂目，一笔一画都不马虎**。
+
 more 系列（more-web / more-empty / more-daily）共用的前端 UI 基座，单一真源。
 
 ## 内容
