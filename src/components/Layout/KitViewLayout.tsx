@@ -1,4 +1,4 @@
-/** KitViewLayout.tsx 布局：自包含版与纯壳版 by:Leftyer dt:2024-08-06 */
+/** KitViewLayout.tsx 布局 by:Leftyer dt:2024-08-06 */
 
 import type { ReactNode } from 'react';
 import { Layout, Tabs, type TabsProps } from 'antd';

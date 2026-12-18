@@ -1,4 +1,4 @@
-/** tokens.ts 视觉令牌单一真源：颜色、宽度、全屏容器、主题 by:Leftyer dt:2024-08-06 */
+/** tokens.ts 域视图令牌 by:Leftyer dt:2024-08-06 */
 
 import type { CSSProperties } from 'react';
 

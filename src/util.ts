@@ -1,4 +1,4 @@
-/** util.ts 共享核心工具：菜单树、头像、图标、常量 by:Leftyer dt:2024-08-06 */
+/** util.ts 全局通用工具 by:Leftyer dt:2024-08-06 */
 
 import { createElement, type CSSProperties, type ElementType, type MouseEvent, type MouseEventHandler, type ReactNode } from 'react';
 import { Modal, Tag, message, type TablePaginationConfig, type TableProps } from 'antd';
@@ -11,7 +11,7 @@ import type { SysActionDto as KitSysActionDto, SysCategoryDto as KitSysCategoryD
 /** 视图投影：id 必填，其余字段可选 by:Leftyer dt:2024-08-06 */
 export type Rec<T, K extends keyof T> = Pick<T, Extract<K, 'id'>> & Partial<Pick<T, Exclude<K, 'id'>>>;
 
-/** ===================== 1. 领域模型 ===================== by:Leftyer dt:2024-08-06 */
+/** ===================== 1. 领域模型 ===================== */
 
 /** Tab 项定义 by:Leftyer dt:2024-08-06 */
 export interface GlobalTabItem { key: string; label: string; icon?: ReactNode; iconColor?: string; iconName?: string; closable?: boolean; }
@@ -25,7 +25,7 @@ export type MenuRecord = Pick<KitSysCategoryDto, 'id' | 'parentId' | 'title' | '
 /** UI 菜单节点 by:Leftyer dt:2024-08-06 */
 export interface MenuNode extends MenuRecord { children: MenuNode[]; }
 
-/** ===================== 2. 常量 ===================== by:Leftyer dt:2024-08-06 */
+/** ===================== 2. 常量 ===================== */
 
 /** 登录有效期 by:Leftyer dt:2024-08-06 */
 export const AUTH_LOGIN_VALID_MS = 24 * 60 * 60 * 1000;
@@ -54,7 +54,7 @@ export const AUTH_CURRENT_USER_KEY = 'APP_AUTH_CURRENT_USER';
 /** 菜单禁用状态 by:Leftyer dt:2024-08-06 */
 const MENU_STATUS_DISABLED = 2;
 
-/** ===================== 3. 基础工具 ===================== by:Leftyer dt:2024-08-06 */
+/** ===================== 3. 基础工具 ===================== */
 
 /** 对象守卫 by:Leftyer dt:2024-08-06 */
 export const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -71,7 +71,6 @@ export const asArray = (value: unknown): unknown[] => (Array.isArray(value) ? va
 /** 字符串数组收窄 by:Leftyer dt:2024-08-06 */
 export const toStrings = (value: unknown): string[] => asArray(value).filter((item): item is string => typeof item === 'string');
 
-
 /** 按名称取图标 by:Leftyer dt:2024-08-06 */
 export const resolveIcon = (icons: Record<string, unknown>, name?: string, style?: CSSProperties): ReactNode => name && icons[name] ? createElement(icons[name] as ElementType<{ style?: CSSProperties }>, { style }) : null;
 
@@ -85,7 +84,7 @@ export const getAvatar = async (avatarPath?: string): Promise<string | undefined
     return undefined;
 };
 
-/** ===================== 4. 菜单模型 ===================== by:Leftyer dt:2024-08-06 */
+/** ===================== 4. 菜单模型 ===================== */
 
 /** 单条记录收窄 by:Leftyer dt:2024-08-06 */
 const toMenuRecord = (raw: unknown): MenuRecord | undefined => {
@@ -123,7 +122,7 @@ export const buildMenuTree = (records: MenuRecord[]): MenuNode[] => {
 /** 剔除审批菜单 by:Leftyer dt:2024-08-06 */
 export const pruneApproval = (nodes: MenuNode[]): MenuNode[] => nodes.filter(node => !APPROVAL_TAGS.includes(node.tag)).map(node => ({ ...node, children: pruneApproval(node.children) }));
 
-/** ===================== 5. 展示模型 ===================== by:Leftyer dt:2024-08-06 */
+/** ===================== 5. 展示模型 ===================== */
 
 /** 标签映射项 by:Leftyer dt:2024-08-06 */
 export interface TagItem { text: string; color: string }
@@ -177,7 +176,7 @@ export const validateAvatar = (file: File): string | null => {
     return null;
 };
 
-/** ===================== 6. 导出 ===================== by:Leftyer dt:2024-08-06 */
+/** ===================== 6. 导出 ===================== */
 
 /** 导出列 by:Leftyer dt:2024-08-06 */
 export interface ExportColumn { key: string; title: string; width?: number }
@@ -269,7 +268,7 @@ export const exportUtility = {
     }
 };
 
-/** ===================== 7. 验证码 ===================== by:Leftyer dt:2024-08-06 */
+/** ===================== 7. 验证码 ===================== */
 
 /** 验证码字符池 by:Leftyer dt:2024-08-06 */
 const CAPTCHA_POOL = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -314,7 +313,7 @@ export const captchaUtil = {
     }
 };
 
-/** ===================== 8. 领域映射与表格工具 ===================== by:Leftyer dt:2024-08-06 */
+/** ===================== 8. 领域映射与表格工具 ===================== */
 
 /** 资源类型 by:Leftyer dt:2024-08-06 */
 export const RES_TYPE_MAP: Record<number, TagItem> = { 1: { text: '菜单', color: 'blue' }, 2: { text: '按钮', color: 'green' } };
@@ -453,7 +452,7 @@ export const buildTreeData = <T extends { id: string; parentId?: string }>(list:
 /** 同构树节点：children 递归为同一形态 by:Leftyer dt:2024-08-06 */
 export type WithChildren<T> = T & { children?: WithChildren<T>[] };
 
-/** ===================== 9. 设置模块模型 ===================== by:Leftyer dt:2024-08-06 */
+/** ===================== 9. 设置模块模型 ===================== */
 
 /** 组织记录 by:Leftyer dt:2024-08-06 */
 /** 组织记录 by:Leftyer dt:2024-08-06 */
@@ -489,7 +488,7 @@ export type UserOrgRoleRecord = Partial<Pick<KitSysUserOrgRoleDto, 'id' | 'userI
 /** 权限树节点 by:Leftyer dt:2024-08-06 */
 export interface PermTreeNode { key: string; title: string; isMenu: boolean; sortOrder: number; menuType?: number; menuId?: string; action?: PermisAction; children?: PermTreeNode[]; }
 
-/** ===================== 10. 表格展开图标 ===================== by:Leftyer dt:2024-08-06 */
+/** ===================== 10. 表格展开图标 ===================== */
 
 /** 表格通用展开图标属性 by:Leftyer dt:2024-08-06 */
 interface ExpandIconProps<T> { expanded: boolean; record?: T; onClick?: MouseEventHandler<HTMLElement>; }
@@ -501,8 +500,7 @@ export const renderExpandIcon = <T extends { children?: T[] }>(props: ExpandIcon
     const Icon = expanded ? MinusSquareOutlined : PlusSquareOutlined;
     return createElement('span', { onClick: (e: MouseEvent<HTMLElement>) => { e.stopPropagation(); onClick?.(e); }, style: ViewStyle.expandWrap }, createElement(Icon, { style: ViewStyle.treeIcon }));
 };
-/** ===================== 11. 通用基础工具 ===================== by:Leftyer dt:2024-08-06 */
-
+/** ===================== 11. 通用基础工具 ===================== */
 
 /** 字节数转可读单位 by:Leftyer dt:2024-08-06 */
 export const formatBytes = (size: number): string => {

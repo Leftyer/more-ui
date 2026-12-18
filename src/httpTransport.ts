@@ -1,4 +1,4 @@
-/** httpTransport.ts HTTP 宿主传输底座：令牌收口、401 回登录 by:Leftyer dt:2024-08-06 */
+/** httpTransport.ts HTTP 宿主传输底座 by:Leftyer dt:2024-08-06 */
 
 import localForage from 'localforage';
 import type { APIResult } from './transport.js';

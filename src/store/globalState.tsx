@@ -1,11 +1,11 @@
-/** globalState.tsx 全局状态：页签、组织、头像、菜单 by:Leftyer dt:2024-08-06 */
+/** globalState.tsx 全局状态 by:Leftyer dt:2024-08-06 */
 
 import { createContext, useCallback, useContext, useEffect, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
 import { FileOutlined } from '@ant-design/icons';
 import { transport } from '../transport.js';
 import { getAvatar, buildMenuTree, toMenuRecords, pruneApproval, isRecord, DASHBOARD_TAG, type CurrentOrg, type GlobalTabItem, type MenuNode } from '../util.js';
 
-/** ===================== 1. 页签 ===================== by:Leftyer dt:2024-08-06 */
+/** ===================== 1. 页签 ===================== */
 
 /** Tab 上下文值 by:Leftyer dt:2024-08-06 */
 interface GlobalTabContextValue {
@@ -67,7 +67,7 @@ export const GlobalTabProvider = ({ children, defaultTab }: GlobalTabProviderPro
 /** 全局 Tab Hook by:Leftyer dt:2024-08-06 */
 export const useGlobalTab = () => { const ctx = useContext(GlobalTabContext); if (!ctx) throw new Error('useGlobalTab must be used within GlobalTabProvider'); return ctx; };
 
-/** ===================== 2. 当前组织 ===================== by:Leftyer dt:2024-08-06 */
+/** ===================== 2. 当前组织 ===================== */
 
 /** 当前组织 Context by:Leftyer dt:2024-08-06 */
 const CurrentOrgContext = createContext<{ currentOrg: CurrentOrg | undefined; setCurrentOrg: Dispatch<SetStateAction<CurrentOrg | undefined>> } | undefined>(undefined);
@@ -81,7 +81,7 @@ export const CurrentOrgProvider = ({ children }: { children: ReactNode }) => {
 /** 全局组织 Hook by:Leftyer dt:2024-08-06 */
 export const useCurrentOrg = () => { const ctx = useContext(CurrentOrgContext); if (!ctx) throw new Error('useCurrentOrg must be used within CurrentOrgProvider'); return ctx; };
 
-/** ===================== 3. 头像 ===================== by:Leftyer dt:2024-08-06 */
+/** ===================== 3. 头像 ===================== */
 
 /** 头像加载 Hook by:Leftyer dt:2024-08-06 */
 export const useAvatar = (avatarPath: string | undefined, enabled = true, refreshToken?: boolean): { avatarSrc: string | undefined; setAvatarSrc: (src: string | undefined) => void } => {
@@ -94,7 +94,7 @@ export const useAvatar = (avatarPath: string | undefined, enabled = true, refres
     return { avatarSrc, setAvatarSrc };
 };
 
-/** ===================== 4. 菜单 ===================== by:Leftyer dt:2024-08-06 */
+/** ===================== 4. 菜单 ===================== */
 
 /** 菜单加载状态 by:Leftyer dt:2024-08-06 */
 type MenuLoadState = 'loading' | 'error' | 'ready';

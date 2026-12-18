@@ -1,4 +1,4 @@
-/** ModuleNavBar.tsx 活动栏图标条：数据驱动，顶部与底部通用 by:Leftyer dt:2026-12-15 */
+/** ModuleNavBar.tsx 活动栏图标条 by:Leftyer dt:2026-12-15 */
 
 import { Tooltip } from 'antd';
 import * as Icons from '@ant-design/icons';

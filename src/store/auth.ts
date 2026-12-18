@@ -1,4 +1,4 @@
-/** auth.ts 认证状态：登录态、当前用户、按钮授权 by:Leftyer dt:2024-08-06 */
+/** auth.ts 认证状态 by:Leftyer dt:2024-08-06 */
 
 import localForage from 'localforage';
 import { useCallback } from 'react';

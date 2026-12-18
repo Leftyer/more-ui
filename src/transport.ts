@@ -1,4 +1,4 @@
-/** transport.ts 后端传输抽象：共享层只认接口，Web 走 HTTP、桌面走 Wails 绑定 by:Leftyer dt:2024-08-06 */
+/** transport.ts 后端传输抽象 by:Leftyer dt:2024-08-06 */
 
 import type { SysCategoryQuery } from './kitTypes.generated.js';
 

@@ -1,4 +1,4 @@
-/** LoginView.tsx 登录页同源实现：账号/密码/验证码/记住密码/账号下拉回填，宿主只注入接口与窗口参数 by:Leftyer dt:2026-12-15 */
+/** LoginView.tsx 登录页同源实现 by:Leftyer dt:2026-12-15 */
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AutoComplete, Button, Card, Checkbox, Form, Input, Typography, message } from 'antd';

@@ -1,8 +1,7 @@
-/** TreeSider.tsx 树形侧栏：分类树与工程树通用渲染 by:Leftyer dt:2026-12-15 */
+/** TreeSider.tsx 树形侧栏 by:Leftyer dt:2026-12-15 */
 
 import { useState, type MouseEvent } from 'react';
 import { Input, Select } from 'antd';
-import { AppstoreOutlined, BorderOutlined, CloudServerOutlined, DatabaseOutlined, FileOutlined, FolderOpenOutlined, FolderOutlined, MinusSquareTwoTone, PlusSquareTwoTone, RadarChartOutlined, ShareAltOutlined, TableOutlined, TeamOutlined } from '@ant-design/icons';
 import * as Icons from '@ant-design/icons';
 import { ViewStyle } from '../../styles.js';
 import { TOKEN as C } from '../../tokens.js';
@@ -78,24 +77,24 @@ export default function TreeSider({ activeMenu, treeData = [], projectFiles = []
 
     /** 分类树节点图标 by:Leftyer dt:2026-12-15 */
     const nodeIconOf = (node: TreeNode, isExpanded: boolean, hasChildren: boolean) => {
-        if (node.isTeamShared) return <TeamOutlined style={ViewStyle.nodeIcon(ICON_COLOR.file)} />;
-        if (node.isShared) return <ShareAltOutlined style={ViewStyle.nodeIcon(ICON_COLOR.file)} />;
+        if (node.isTeamShared) return <Icons.TeamOutlined style={ViewStyle.nodeIcon(ICON_COLOR.file)} />;
+        if (node.isShared) return <Icons.ShareAltOutlined style={ViewStyle.nodeIcon(ICON_COLOR.file)} />;
         if (useDbIcon && node.iconName) return resolveIcon(Icons, node.iconName, { color: ICON_COLOR.dbIcon });
-        if (!hasChildren) return <FileOutlined style={ViewStyle.nodeIcon(ICON_COLOR.file)} />;
-        return isExpanded ? <FolderOpenOutlined style={ViewStyle.nodeIcon(ICON_COLOR.folderOpen)} /> : <FolderOutlined style={ViewStyle.nodeIcon(ICON_COLOR.folderClose)} />;
+        if (!hasChildren) return <Icons.FileOutlined style={ViewStyle.nodeIcon(ICON_COLOR.file)} />;
+        return isExpanded ? <Icons.FolderOpenOutlined style={ViewStyle.nodeIcon(ICON_COLOR.folderOpen)} /> : <Icons.FolderOutlined style={ViewStyle.nodeIcon(ICON_COLOR.folderClose)} />;
     };
 
     /** 工程树节点图标 by:Leftyer dt:2026-12-15 */
     const projectIconOf = (project: ProjectItem, depth: number) => {
         const isFolder = !!project.isDir;
-        if (isFolder && project.label === '图件管理') return <RadarChartOutlined style={ViewStyle.nodeIcon(ICON_COLOR.folderClose)} />;
-        if (isFolder && project.label === '数据管理') return <TableOutlined style={ViewStyle.nodeIcon(ICON_COLOR.folderClose)} />;
-        if (project.kind === 'data') return <AppstoreOutlined style={ViewStyle.nodeIcon(ICON_COLOR.data)} />;
-        if (depth === 0 && !isFolder) return <DatabaseOutlined style={ViewStyle.nodeIcon(ICON_COLOR.dbIcon)} />;
-        if (isFolder) return <FolderOutlined style={ViewStyle.nodeIcon(ICON_COLOR.folderClose)} />;
-        if (project.kind === 'pel') return <BorderOutlined style={ViewStyle.nodeIcon(ICON_COLOR.pel)} />;
-        if (project.kind === 'dt') return <DatabaseOutlined style={ViewStyle.nodeIcon(ICON_COLOR.dt)} />;
-        return <FileOutlined style={ViewStyle.nodeIcon(ICON_COLOR.file)} />;
+        if (isFolder && project.label === '图件管理') return <Icons.RadarChartOutlined style={ViewStyle.nodeIcon(ICON_COLOR.folderClose)} />;
+        if (isFolder && project.label === '数据管理') return <Icons.TableOutlined style={ViewStyle.nodeIcon(ICON_COLOR.folderClose)} />;
+        if (project.kind === 'data') return <Icons.AppstoreOutlined style={ViewStyle.nodeIcon(ICON_COLOR.data)} />;
+        if (depth === 0 && !isFolder) return <Icons.DatabaseOutlined style={ViewStyle.nodeIcon(ICON_COLOR.dbIcon)} />;
+        if (isFolder) return <Icons.FolderOutlined style={ViewStyle.nodeIcon(ICON_COLOR.folderClose)} />;
+        if (project.kind === 'pel') return <Icons.BorderOutlined style={ViewStyle.nodeIcon(ICON_COLOR.pel)} />;
+        if (project.kind === 'dt') return <Icons.DatabaseOutlined style={ViewStyle.nodeIcon(ICON_COLOR.dt)} />;
+        return <Icons.FileOutlined style={ViewStyle.nodeIcon(ICON_COLOR.file)} />;
     };
 
     /** 渲染分类节点：有子级先展开，有 tag 才开页签 by:Leftyer dt:2026-12-15 */
@@ -107,7 +106,7 @@ export default function TreeSider({ activeMenu, treeData = [], projectFiles = []
             <div style={ViewStyle.treeNode(isSelected)} onClick={() => { if (hasChildren) toggleExpand(node.key); setSelectedKey(node.key); if (node.tag) { onOpenTab ? onOpenTab(node.tag, node.label) : onSelectTag?.(node.tag, node.label); } }}
                 onMouseEnter={event => { if (!isSelected) event.currentTarget.style.backgroundColor = C.HOVER_BG; }}
                 onMouseLeave={event => { if (!isSelected) event.currentTarget.style.backgroundColor = C.TRANSPARENT; }}>
-                {hasChildren && (isExpanded ? <MinusSquareTwoTone /> : <PlusSquareTwoTone />)}{nodeIconOf(node, isExpanded, hasChildren)}
+                {hasChildren && (isExpanded ? <Icons.MinusSquareTwoTone /> : <Icons.PlusSquareTwoTone />)}{nodeIconOf(node, isExpanded, hasChildren)}
                 <span>{node.label}</span>
             </div>
             {hasChildren && isExpanded && <div style={ViewStyle.treeChild}>{node.children!.map(renderTreeNode)}</div>}
@@ -126,14 +125,14 @@ export default function TreeSider({ activeMenu, treeData = [], projectFiles = []
             <div style={ViewStyle.projectNode(padLeft)} onContextMenu={e => { e.preventDefault(); e.stopPropagation(); onProjectContextMenu?.(project, e); }}
                 onClick={() => { if (hasChildren) toggleExpand(project.key); else if (isData) onProjectOpenData?.(project); else if (!isFolder && (isDfd || !project.kind || project.kind === 'file')) onProjectOpen?.(project); }}
                 onDoubleClick={() => { if (isData) onProjectOpenData?.(project); else if (isFolder) onProjectOpen?.(project); }}>
-                {hasChildren && (isExpanded ? <MinusSquareTwoTone /> : <PlusSquareTwoTone />)}
+                {hasChildren && (isExpanded ? <Icons.MinusSquareTwoTone /> : <Icons.PlusSquareTwoTone />)}
                 {projectIconOf(project, depth)}
                 {inlineRename?.targetKey === project.key
                     ? <Input size="small" autoFocus style={ViewStyle.inlineRenameInput} value={inlineRename.value} onChange={e => onRenameValueChange?.(e.target.value)} onPressEnter={() => onRenameConfirm?.()} onBlur={() => (inlineRename.value.trim() ? onRenameConfirm?.() : onRenameCancel?.())} onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); onRenameCancel?.(); } }} onClick={e => e.stopPropagation()} onDoubleClick={e => e.stopPropagation()} />
                     : <span>{project.label}</span>}
             </div>
             {inlineCreate?.parentKey === project.key && (<div style={ViewStyle.inlineCreateRow(padLeft)}>
-                {inlineCreate.mode === 'folder' ? <FolderOutlined style={ViewStyle.nodeIcon(ICON_COLOR.folderClose)} /> : <FileOutlined style={ViewStyle.nodeIcon(ICON_COLOR.file)} />}
+                {inlineCreate.mode === 'folder' ? <Icons.FolderOutlined style={ViewStyle.nodeIcon(ICON_COLOR.folderClose)} /> : <Icons.FileOutlined style={ViewStyle.nodeIcon(ICON_COLOR.file)} />}
                 {inlineCreate.mode === 'diagram' && (<Select size="small" style={ViewStyle.inlineTemplateSelect} placeholder="图件模板" value={inlineCreate.templateId || undefined} onChange={onInlineTemplateChange} options={inlineCreate.templates.map(t => ({ label: t.name, value: t.id }))} />)}
                 <Input size="small" autoFocus style={ViewStyle.inlineCreateInput} placeholder={inlineCreate.mode === 'folder' ? '请输入文件夹名称' : (inlineCreate.mode === 'figure' ? '请输入图件名称（留空自动 001）' : '请输入图件名称')} value={inlineCreate.value} onChange={e => onInlineValueChange?.(e.target.value)} onPressEnter={() => onInlineConfirm?.()}
                     onBlur={() => { if (inlineCreate.mode === 'folder') { inlineCreate.value.trim() ? onInlineConfirm?.() : onInlineCancel?.(); } else if (inlineCreate.mode === 'figure') { onInlineConfirm?.(); } }}
@@ -158,8 +157,8 @@ export default function TreeSider({ activeMenu, treeData = [], projectFiles = []
             const projects = file?.projects ?? [];
             return (<div key={node.key}>
                 <div style={ViewStyle.treeNode(false)} onClick={() => { if (projects.length) toggleExpand(node.key); if (file) onSelectProject?.(file); }} onContextMenu={e => { e.preventDefault(); e.stopPropagation(); if (file) onSolutionContextMenu?.(file, e); }}>
-                    {projects.length > 0 && (isExpanded ? <MinusSquareTwoTone /> : <PlusSquareTwoTone />)}
-                    <CloudServerOutlined style={ViewStyle.nodeIcon(ICON_COLOR.file)} />
+                    {projects.length > 0 && (isExpanded ? <Icons.MinusSquareTwoTone /> : <Icons.PlusSquareTwoTone />)}
+                    <Icons.CloudServerOutlined style={ViewStyle.nodeIcon(ICON_COLOR.file)} />
                     <span>{node.label}</span>
                 </div>
                 {isExpanded && projects.map(project => renderProjectNode(project, 0))}
