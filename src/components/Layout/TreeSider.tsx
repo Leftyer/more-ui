@@ -103,7 +103,7 @@ export default function TreeSider({ activeMenu, treeData = [], projectFiles = []
         const isSelected = selectedKey === node.key;
         const hasChildren = !!node.children?.length;
         return (<div key={node.key}>
-            <div style={ViewStyle.treeNode(isSelected)} onClick={() => { if (hasChildren) toggleExpand(node.key); setSelectedKey(node.key); if (node.tag) { onOpenTab ? onOpenTab(node.tag, node.label) : onSelectTag?.(node.tag, node.label); } }}
+            <div style={ViewStyle.treeNode(isSelected)} onClick={() => { if (hasChildren) toggleExpand(node.key); setSelectedKey(node.key); if (node.tag) { if (onOpenTab) onOpenTab(node.tag, node.label); else onSelectTag?.(node.tag, node.label); } }}
                 onMouseEnter={event => { if (!isSelected) event.currentTarget.style.backgroundColor = C.HOVER_BG; }}
                 onMouseLeave={event => { if (!isSelected) event.currentTarget.style.backgroundColor = C.TRANSPARENT; }}>
                 {hasChildren && (isExpanded ? <Icons.MinusSquareTwoTone /> : <Icons.PlusSquareTwoTone />)}{nodeIconOf(node, isExpanded, hasChildren)}
@@ -135,7 +135,7 @@ export default function TreeSider({ activeMenu, treeData = [], projectFiles = []
                 {inlineCreate.mode === 'folder' ? <Icons.FolderOutlined style={ViewStyle.nodeIcon(ICON_COLOR.folderClose)} /> : <Icons.FileOutlined style={ViewStyle.nodeIcon(ICON_COLOR.file)} />}
                 {inlineCreate.mode === 'diagram' && (<Select size="small" style={ViewStyle.inlineTemplateSelect} placeholder="图件模板" value={inlineCreate.templateId || undefined} onChange={onInlineTemplateChange} options={inlineCreate.templates.map(t => ({ label: t.name, value: t.id }))} />)}
                 <Input size="small" autoFocus style={ViewStyle.inlineCreateInput} placeholder={inlineCreate.mode === 'folder' ? '请输入文件夹名称' : (inlineCreate.mode === 'figure' ? '请输入图件名称（留空自动 001）' : '请输入图件名称')} value={inlineCreate.value} onChange={e => onInlineValueChange?.(e.target.value)} onPressEnter={() => onInlineConfirm?.()}
-                    onBlur={() => { if (inlineCreate.mode === 'folder') { inlineCreate.value.trim() ? onInlineConfirm?.() : onInlineCancel?.(); } else if (inlineCreate.mode === 'figure') { onInlineConfirm?.(); } }}
+                    onBlur={() => { if (inlineCreate.mode === 'folder') { if (inlineCreate.value.trim()) onInlineConfirm?.(); else onInlineCancel?.(); } else if (inlineCreate.mode === 'figure') { onInlineConfirm?.(); } }}
                     onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); onInlineCancel?.(); } }} />
             </div>)}
             {hasChildren && isExpanded && project.children!.map(child => renderProjectNode(child, depth + 1))}

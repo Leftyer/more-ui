@@ -18,4 +18,9 @@ export default tseslint.config(
             'react-hooks/refs': 'off',
         },
     },
+    {
+        /** LazyPage 的 mod 是运行时注入的加载器，模块作用域无法预建，useMemo 已保证 mod 不变只建一次；该规则在本文件属误报，其它组件仍受约束 by:Leftyer dt:2024-08-06 */
+        files: ['src/components/PageStatus.tsx'],
+        rules: { 'react-hooks/static-components': 'off' },
+    },
 );
