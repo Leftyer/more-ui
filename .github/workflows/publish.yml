@@ -1,3 +1,6 @@
+# more-ui 发布流水线
+# 打 v* 标签触发 npm 发布，本地门禁通过后再打标签
+
 name: publish
 
 on:
