@@ -25,7 +25,7 @@ more 系列所有前端仓共用的 UI 基座，单一真源。凡 `frontend/pac
 
 1. 修改 `package.json` 的 `version`
 2. 提交并推送 `master`
-3. 打 tag 并推送：`git tag -a vX.Y.Z -m "..."` + `git push github vX.Y.Z`
+3. 打 tag 并推送：`git tag -a vX.Y.Z -m "..."` + `git push origin vX.Y.Z`
 
 `v*` tag 会触发 `.github/workflows/publish.yml`，由 GitHub Actions 通过 OIDC 可信发布直接发到 npm，附 Sigstore provenance。全程不需要 token，也不需要先 `npm pack` 再覆盖各端 `vendor/`。
 
@@ -60,3 +60,20 @@ more 系列所有前端仓共用的 UI 基座，单一真源。凡 `frontend/pac
 - `typescript` 钉在 `6.0.3`：7.x 是大版本，tsc 行为未验证，升级须单独一轮跑 `npm run build` 全绿后再放开
 - 仓库里不留 tgz，`pack:local` 产物验证完即删
 - 发版只走 `v*` tag + `.github/workflows/publish.yml` 的 OIDC 发布，不再手工 `npm publish` by:Leftyer dt:2024-08-06
+
+## 命名与发布
+
+| 项 | 值 |
+| --- | --- |
+| 包名 | `@leftyer/ui`（`package.json`） |
+| 产物 | `dist\`（`npm run build` 由 tsc 产出） |
+
+```bash
+npm ci                     # 安装依赖
+npm run lint               # eslint --max-warnings 0
+npm run build              # tsc 产出 dist\
+npm run pack:local         # 本地 npm pack 验包
+
+git tag -a vX.Y.Z -m "Release vX.Y.Z"   # 推 v* tag 触发 GitHub Actions 的 OIDC 可信发布
+git push origin vX.Y.Z                  # 推送标签：origin 同时打 GitHub 与 Gitee
+```

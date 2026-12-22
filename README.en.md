@@ -46,7 +46,7 @@ Hosts always resolve the newest published version from the public registry; no l
 
 1. Bump `version` in `package.json`
 2. Commit and push `master`
-3. Tag and push: `git tag -a vX.Y.Z -m "..."` then `git push github vX.Y.Z`
+3. Tag and push: `git tag -a vX.Y.Z -m "..."` then `git push origin vX.Y.Z`
 
 A `v*` tag triggers `.github/workflows/publish.yml`, which publishes through GitHub Actions OIDC with Sigstore provenance — no token, no `npm pack`, no copying into each host's `vendor/`.
 
@@ -81,3 +81,20 @@ Local gate: `pwsh -File more-kit\tools\check-sync.ps1`.
 - `typescript` is pinned to `6.0.3`: 7.x is a major with unverified `tsc` behaviour, so it needs its own round with a green `npm run build`
 - No tarballs in the repo: `pack:local` output is verified then deleted
 - Release only through a `v*` tag and `.github/workflows/publish.yml` (OIDC), never a manual `npm publish`
+
+## Naming and release
+
+| Item | Value |
+| --- | --- |
+| Package | `@leftyer/ui` (`package.json`) |
+| Artifact | `dist\`, produced by `npm run build` (tsc) |
+
+```bash
+npm ci                     # install dependencies
+npm run lint               # eslint --max-warnings 0
+npm run build              # tsc output in dist\
+npm run pack:local         # npm pack locally to inspect the tarball
+
+git tag -a vX.Y.Z -m "Release vX.Y.Z"   # pushing a v* tag triggers the GitHub Actions OIDC trusted publish
+git push origin vX.Y.Z                  # push the tag: origin fans out to GitHub and Gitee
+```
