@@ -55,14 +55,14 @@ export default function ApprovalRecordView({ getPage, getUserList }: ApprovalRec
     ];
 
     return (<div style={ViewStyle.page}>
-        {/** 查询工具栏 */}
+        {/** 查询工具栏 by:Leftyer dt:2024-08-06 */}
         <Card variant="borderless" style={ViewStyle.toolbarCard}>
             <div style={ViewStyle.toolbar}>
                 <Space wrap><Form form={searchForm} layout="inline" style={ViewStyle.searchFormRow}><Form.Item name="keyword" style={ViewStyle.formItemInline}><Input placeholder="业务号" style={ViewStyle.searchInput} size="small" prefix={<SearchOutlined />} allowClear onPressEnter={() => handleSearch(loadData)} /></Form.Item></Form><Button icon={<SearchOutlined />} size="small" onClick={() => handleSearch(loadData)}>查询</Button><Button icon={<ReloadOutlined />} size="small" onClick={() => handleReset(loadData)}>重置</Button></Space>
             </div>
         </Card>
 
-        {/** 数据表格 */}
+        {/** 数据表格 by:Leftyer dt:2024-08-06 */}
         <Card variant="borderless" style={ViewStyle.tableCard} title="审批记录"><Table<ApprovalRecord> size="medium" rowKey="id" columns={columns} dataSource={data} loading={loading} pagination={pagePagination(page, pageSize, total, handlePageChange)} /></Card>
     </div>);
 }

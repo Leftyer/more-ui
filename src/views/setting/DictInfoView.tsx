@@ -62,7 +62,7 @@ export default function DictInfoView({ can, getPage, getList, remove, batchRemov
     ];
 
     return (<div style={ViewStyle.page}>
-        {/** 查询工具栏 */}
+        {/** 查询工具栏 by:Leftyer dt:2024-08-06 */}
         <Card variant="borderless" style={ViewStyle.toolbarCard}>
             <div style={ViewStyle.toolbar}>
                 <Space wrap><Form form={searchForm} layout="inline" style={ViewStyle.searchFormRow}><Form.Item name="keyword" style={ViewStyle.formItemInline}><Input placeholder="搜索键/值" style={ViewStyle.searchInput} size="small" prefix={<SearchOutlined />} allowClear onPressEnter={onSearch} /></Form.Item><Form.Item name="dicType" style={ViewStyle.formItemInline}><Select placeholder="类型" style={ViewStyle.filterSelect} size="small" options={toOptions(DIC_TYPE_MAP)} allowClear onChange={onSearch} /></Form.Item></Form><Button icon={<SearchOutlined />} size="small" onClick={onSearch}>查询</Button><Button icon={<ReloadOutlined />} size="small" onClick={onReset}>重置</Button></Space>
@@ -70,16 +70,16 @@ export default function DictInfoView({ can, getPage, getList, remove, batchRemov
             </div>
         </Card>
 
-        {/** 数据表格 */}
+        {/** 数据表格 by:Leftyer dt:2024-08-06 */}
         <Card variant="borderless" style={ViewStyle.tableCard} title="字典管理"><Table<DictRecord> size="medium" rowKey="id" columns={columns} dataSource={data} loading={loading} rowSelection={{ selectedRowKeys, onChange: setSelectedRowKeys }} pagination={pagePagination(page, pageSize, total, handlePageChange)} /></Card>
 
-        {/** 导出弹窗 */}
+        {/** 导出弹窗 by:Leftyer dt:2024-08-06 */}
         <ExportPlugin open={exportOpen} onClose={() => setExportOpen(false)} title="字典数据" columns={exportColumns} fetchData={fetchExportData} exportFn={exportFn} saveFileBoxFn={saveFileBoxFn} exportAndSaveFn={exportAndSaveFn} />
 
-        {/** 详情弹窗 */}
+        {/** 详情弹窗 by:Leftyer dt:2024-08-06 */}
         <Modal title="字典详情" open={isDetail} onCancel={closeModal} footer={DetailFooter({ onClose: closeModal })} width={520}>{modalRecord && (<Descriptions column={2} bordered size="small" items={[{ key: 'dickey', label: '键', children: modalRecord.dickey }, { key: 'dicType', label: '类型', children: renderTag(DIC_TYPE_MAP, modalRecord.dicType) }, { key: 'dicVal', label: '值', span: 2, children: modalRecord.dicVal }, { key: 'sortOrder', label: '排序', children: modalRecord.sortOrder }, { key: 'ctime', label: '创建时间', children: formatDateTime(modalRecord.ctime) }, { key: 'remark', label: '备注', span: 2, children: modalRecord.remark || PLACEHOLDER.NONE }]} />)}</Modal>
 
-        {/** 新增/编辑弹窗 */}
+        {/** 新增/编辑弹窗 by:Leftyer dt:2024-08-06 */}
         <Modal forceRender title={isAdd ? '新增字典' : '编辑字典'} open={isAdd || isEdit} onCancel={closeModal} footer={EditFooter({ onCancel: closeModal, onSubmit: () => void handleSubmit?.(), loading: saving })} width={600} mask={{ closable: false }}>
             <Form form={editForm} layout="vertical"><Row gutter={16}><Col span={12}><Form.Item name="dickey" label="键" rules={[{ required: true, message: '请输入键', whitespace: true }]}><Input placeholder="如 SYS_STATUS" /></Form.Item></Col><Col span={12}><Form.Item name="dicVal" label="值" rules={[{ required: true, message: '请输入值', whitespace: true }]}><Input placeholder="如 正常/禁用" /></Form.Item></Col></Row><Row gutter={16}><Col span={12}><Form.Item name="dicType" label="类型" rules={[{ required: true }]}><Select<number> options={toOptions(DIC_TYPE_MAP)} /></Form.Item></Col><Col span={12}><Form.Item name="sortOrder" label="排序" tooltip="自动计算"><InputNumber min={0} style={ViewStyle.fullWidth} /></Form.Item></Col></Row><Form.Item name="remark" label="备注"><TextArea rows={2} placeholder="可选备注信息" /></Form.Item></Form>
         </Modal>

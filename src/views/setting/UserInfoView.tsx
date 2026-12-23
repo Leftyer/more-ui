@@ -282,7 +282,7 @@ export default function UserInfoView({ can, currentUserId, getPage, add, edit, r
     ];
 
     return (<div style={ViewStyle.page}>
-        {/** 查询工具栏 */}
+        {/** 查询工具栏 by:Leftyer dt:2024-08-06 */}
         <Card variant="borderless" style={ViewStyle.toolbarCard}>
             <div style={ViewStyle.toolbar}>
                 <Space wrap><Form form={searchForm} layout="inline" style={ViewStyle.searchFormRow}><Form.Item name="keyword" style={ViewStyle.formItemInline}><Input placeholder="搜索账号、工号或手机号" style={ViewStyle.searchInput} size="small" prefix={<SearchOutlined />} allowClear onPressEnter={onSearch} /></Form.Item><Form.Item name="roleFilter" style={ViewStyle.formItemInline}><Select placeholder="类型" style={ViewStyle.filterSelect} size="small" options={toOptions(DOMAIN_ENUMS.USER_ROLE_FULL)} allowClear onChange={onSearch} /></Form.Item><Form.Item name="statusFilter" style={ViewStyle.formItemInline}><Select placeholder="状态" style={ViewStyle.filterSelect} size="small" options={toOptions(DOMAIN_ENUMS.USER_STATUS)} allowClear onChange={onSearch} /></Form.Item></Form><Button icon={<SearchOutlined />} size="small" onClick={onSearch}>查询</Button><Button icon={<ReloadOutlined />} size="small" onClick={onReset}>重置</Button></Space>
@@ -290,16 +290,16 @@ export default function UserInfoView({ can, currentUserId, getPage, add, edit, r
             </div>
         </Card>
 
-        {/** 数据表格 */}
+        {/** 数据表格 by:Leftyer dt:2024-08-06 */}
         <Card variant="borderless" style={ViewStyle.tableCard} title="用户管理"><Table<UserRecord> size="medium" columns={columns} dataSource={data} loading={loading} rowKey="id" pagination={pagePagination(page, pageSize, total, handlePageChange)} rowSelection={{ selectedRowKeys, onChange: setSelectedRowKeys, getCheckboxProps: r => ({ disabled: !!r.protected }) }} /></Card>
 
-        {/** 导出弹窗 */}
+        {/** 导出弹窗 by:Leftyer dt:2024-08-06 */}
         <ExportPlugin open={exportOpen} onClose={() => setExportOpen(false)} title="用户数据" columns={exportColumns} fetchData={fetchExportData} exportFn={exportFn} saveFileBoxFn={saveFileBoxFn} exportAndSaveFn={exportAndSaveFn} />
 
-        {/** 详情弹窗 */}
+        {/** 详情弹窗 by:Leftyer dt:2024-08-06 */}
         <Modal title="用户详情" open={isDetail} onCancel={closeModal} footer={DetailFooter({ onClose: closeModal })} width={700} mask={{ closable: false }}>{modalRecord && (<Descriptions column={2} bordered size="small" items={[{ key: 'avatar', label: '头像', span: 2, children: (<Avatar size={48} src={modalRecord.avatar || undefined} icon={<UserOutlined />} />) }, { key: 'accountNo', label: '账号', children: modalRecord.accountNo }, { key: 'wkNo', label: '工号', children: modalRecord.wkNo || PLACEHOLDER.EMPTY }, { key: 'phone', label: '手机号', children: modalRecord.phone }, { key: 'accountType', label: '类型', children: renderTag(DOMAIN_ENUMS.USER_ROLE_FULL, modalRecord.accountType, PLACEHOLDER.EMPTY) }, { key: 'isActive', label: '状态', children: renderTag(DOMAIN_ENUMS.USER_STATUS, modalRecord.isActive, PLACEHOLDER.EMPTY) }, { key: 'ctime', label: '创建时间', children: formatDateTime(modalRecord.ctime) }, { key: 'utime', label: '更新时间', children: formatDateTime(modalRecord.utime) }, { key: 'remark', label: '备注', span: 2, children: modalRecord.remark || PLACEHOLDER.NONE }, { key: 'orgs', label: '所属组织', span: 2, children: detailOrgs.length ? detailOrgs.join('，') : PLACEHOLDER.EMPTY }, { key: 'roles', label: '继承角色', span: 2, children: detailRoles.length ? detailRoles.join('，') : PLACEHOLDER.EMPTY }]} />)}</Modal>
 
-        {/** 新增/编辑弹窗 */}
+        {/** 新增/编辑弹窗 by:Leftyer dt:2024-08-06 */}
         <Modal forceRender title={isAdd ? '新增用户' : '编辑用户'} open={isAdd || isEdit} onCancel={closeModal} footer={EditFooter({ onCancel: closeModal, onSubmit: () => void handleSubmit(), loading: saving })} width={600} mask={{ closable: false }}>
             <Form form={editForm} layout="vertical">
                 <Row gutter={16}><Col span={12}><Form.Item name="accountNo" label="账号" rules={[{ required: true, message: '请输入账号', whitespace: true }, { pattern: /^[A-Za-z0-9_]{4,20}$/, message: '账号为 4-20 位字母、数字或下划线' }]}><Input /></Form.Item></Col><Col span={12}><Form.Item name="wkNo" label="工号" rules={[{ pattern: /^[A-Za-z0-9_-]{2,20}$/, message: '工号为 2-20 位字母、数字、下划线或短横线' }]}><Input /></Form.Item></Col></Row>
@@ -309,7 +309,7 @@ export default function UserInfoView({ can, currentUserId, getPage, add, edit, r
             </Form>
         </Modal>
 
-        {/** 组织与角色绑定弹窗 */}
+        {/** 组织与角色绑定弹窗 by:Leftyer dt:2024-08-06 */}
         <Modal title={`设置组织与角色 - ${orgModalUser?.accountNo || ''}`} open={orgModalVisible} onCancel={() => setOrgModalVisible(false)} onOk={() => void handleOrgSave()} confirmLoading={orgModalLoading} width={900} okText="保存" cancelText="取消" mask={{ closable: false }}>
             <Spin spinning={orgModalLoading}>
                 <Row gutter={16}>
@@ -320,7 +320,7 @@ export default function UserInfoView({ can, currentUserId, getPage, add, edit, r
             </Spin>
         </Modal>
 
-        {/** 头像上传弹窗 */}
+        {/** 头像上传弹窗 by:Leftyer dt:2024-08-06 */}
         <Modal open={avatarModalVisible} onCancel={() => setAvatarModalVisible(false)} width={480} footer={[<Button key="close" type="primary" onClick={() => setAvatarModalVisible(false)}>关闭</Button>]} title="修改头像" mask={{ closable: false }}>
             <div style={ViewStyle.avatarModalBody}>
                 <Row gutter={24} align="middle">

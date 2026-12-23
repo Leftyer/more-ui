@@ -44,6 +44,6 @@ export default function TabBarPlugin(): ReactNode {
     const tabProps: TabsProps = { activeKey: activeTab, size: 'small', type: 'editable-card', hideAdd: true, onChange: setActiveTab, onEdit: (key, action) => { if (action === 'remove') closeTab(String(key)); }, items: tabs.map(tab => ({ key: tab.key, closable: tab.closable !== false, label: <TabLabel tab={tab} /> })) };
 
     return (<><div className={NO_DRAG_CLASS} style={ViewStyle.kitTabWrap}><Tabs {...tabProps} style={ViewStyle.kitTab} tabBarStyle={ViewStyle.tabBarStyle} /></div>
-        {/** 页签右键菜单 */}
+        {/** 页签右键菜单 by:Leftyer dt:2024-08-06 */}
         <TabContextMenu onCloseAll={closeAllTabs} /></>);
 }

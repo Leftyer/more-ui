@@ -9,70 +9,70 @@ import { errMsg } from '../../notify.js';
 import { createListStore, focusFirst, jsonStorage } from '../../pageUtil.js';
 import { useGlobalTab } from '../../store/globalState.js';
 
-/** 登录请求结果，code=1 为成功；失败时 message 直接展示给用户 */
+/** 登录请求结果，code=1 为成功；失败时 message 直接展示给用户 by:Leftyer dt:2026-12-15 */
 export interface LoginResult { code: number; message?: string; roles?: string[]; }
 
-/** 登录页注入契约：窗口与接口由宿主提供，避免 UI 包依赖各库 bindings */
+/** 登录页注入契约：窗口与接口由宿主提供，避免 UI 包依赖各库 bindings by:Leftyer dt:2026-12-15 */
 export interface LoginViewProps {
-    /** 登录页窗口标题 */
+    /** 登录页窗口标题 by:Leftyer dt:2026-12-15 */
     boxTitle: string;
-    /** 登录成功后主窗口标题 */
+    /** 登录成功后主窗口标题 by:Leftyer dt:2026-12-15 */
     appTitle: string;
-    /** 登录页窗口尺寸 */
+    /** 登录页窗口尺寸 by:Leftyer dt:2026-12-15 */
     boxSize?: [number, number];
-    /** 主窗口尺寸 */
+    /** 主窗口尺寸 by:Leftyer dt:2026-12-15 */
     appSize?: [number, number];
-    /** 记住密码的存储键，各库沿用自有键名以免丢历史数据 */
+    /** 记住密码的存储键，各库沿用自有键名以免丢历史数据 by:Leftyer dt:2026-12-15 */
     rememberKey: string;
-    /** 账号下拉列表的存储键 */
+    /** 账号下拉列表的存储键 by:Leftyer dt:2026-12-15 */
     accountKey: string;
-    /** 连续失败达到该次数后启用验证码 */
+    /** 连续失败达到该次数后启用验证码 by:Leftyer dt:2026-12-15 */
     captchaThreshold?: number;
-    /** 账号下拉最多保留条数 */
+    /** 账号下拉最多保留条数 by:Leftyer dt:2026-12-15 */
     accountMax?: number;
-    /** 提交登录，account 可能是账号/手机号/工号 */
+    /** 提交登录，account 可能是账号/手机号/工号 by:Leftyer dt:2026-12-15 */
     onLogin: (account: string, password: string) => Promise<LoginResult>;
-    /** 登录成功后的跳转，role 为空时宿主应留在登录页 */
+    /** 登录成功后的跳转，role 为空时宿主应留在登录页 by:Leftyer dt:2026-12-15 */
     onSuccess: (roles: string[]) => void;
-    /** 写窗口标题 */
+    /** 写窗口标题 by:Leftyer dt:2026-12-15 */
     setWindowTitle: (title: string) => Promise<unknown>;
-    /** 写窗口尺寸 */
+    /** 写窗口尺寸 by:Leftyer dt:2026-12-15 */
     setWindowSize: (width: number, height: number) => Promise<unknown>;
 }
 
-/** 本地存储的账号记录（持久化层），字段与 accountStore 一一对应 */
+/** 本地存储的账号记录（持久化层），字段与 accountStore 一一对应 by:Leftyer dt:2026-12-15 */
 interface AccountRecord { username: string; password: string; }
 
-/** 账号下拉项（UI 层），value 为账号，pwd 为 base64 编码的密码 */
+/** 账号下拉项（UI 层），value 为账号，pwd 为 base64 编码的密码 by:Leftyer dt:2026-12-15 */
 interface AccountOption { value: string; pwd: string; }
 
-/** 登录页默认窗口尺寸：登录时窄窗口，进入主界面后放大 */
+/** 登录页默认窗口尺寸：登录时窄窗口，进入主界面后放大 by:Leftyer dt:2026-12-15 */
 const DEFAULT_BOX_SIZE: [number, number] = [800, 500];
 const DEFAULT_APP_SIZE: [number, number] = [1280, 800];
 
-/** 登录页 */
+/** 登录页 by:Leftyer dt:2026-12-15 */
 export default function LoginView({ boxTitle, appTitle, boxSize = DEFAULT_BOX_SIZE, appSize = DEFAULT_APP_SIZE, rememberKey, accountKey, captchaThreshold = 3, accountMax = 3, onLogin, onSuccess, setWindowTitle, setWindowSize }: LoginViewProps): ReactNode {
-    /** 提交中，用于禁用按钮与防重复回车 */
+    /** 提交中，用于禁用按钮与防重复回车 by:Leftyer dt:2026-12-15 */
     const [loading, setLoading] = useState(false);
-    /** 记住密码 */
+    /** 记住密码 by:Leftyer dt:2026-12-15 */
     const [remember, setRemember] = useState(false);
-    /** 是否显示验证码 */
+    /** 是否显示验证码 by:Leftyer dt:2026-12-15 */
     const [needCaptcha, setNeedCaptcha] = useState(false);
-    /** 账号下拉选项（由 AccountRecord[] 映射而来） */
+    /** 账号下拉选项（由 AccountRecord[] 映射而来） by:Leftyer dt:2026-12-15 */
     const [accountOpts, setAccountOpts] = useState<AccountOption[]>([]);
-    /** 登录表单实例 */
+    /** 登录表单实例 by:Leftyer dt:2026-12-15 */
     const [form] = Form.useForm();
-    /** 验证码组件句柄，用于校验与刷新 */
+    /** 验证码组件句柄，用于校验与刷新 by:Leftyer dt:2026-12-15 */
     const captchaRef = useRef<CaptchaHandle>(null);
-    /** 连续登录失败次数，达到阈值后开启验证码 */
+    /** 连续登录失败次数，达到阈值后开启验证码 by:Leftyer dt:2026-12-15 */
     const failCountRef = useRef(0);
-    /** 账号列表存储，按账号去重并限制条数；键不变则实例稳定，避免每次渲染重建 */
+    /** 账号列表存储，按账号去重并限制条数；键不变则实例稳定，避免每次渲染重建 by:Leftyer dt:2026-12-15 */
     const accountStore = useMemo(() => createListStore<AccountRecord>(accountKey), [accountKey]);
-    /** 关闭全部页签，登录成功回首页前清空上一个会话的痕迹 */
+    /** 关闭全部页签，登录成功回首页前清空上一个会话的痕迹 by:Leftyer dt:2026-12-15 */
     const { closeAllTabs } = useGlobalTab();
     const { Title } = Typography;
 
-    /** 页面初始化：设置标题与尺寸、回填记住的账号、加载账号下拉、聚焦输入框 */
+    /** 页面初始化：设置标题与尺寸、回填记住的账号、加载账号下拉、聚焦输入框 by:Leftyer dt:2026-12-15 */
     useEffect(() => {
         void setWindowTitle(boxTitle);
         void setWindowSize(boxSize[0], boxSize[1]);
@@ -82,12 +82,12 @@ export default function LoginView({ boxTitle, appTitle, boxSize = DEFAULT_BOX_SI
         focusFirst('input[autocomplete="username"]');
     }, [accountStore, appSize, boxSize, boxTitle, form, rememberKey, setWindowSize, setWindowTitle]);
 
-    /** 登录失败累计：达阈值后开启验证码，避免脚本连续试密码 */
+    /** 登录失败累计：达阈值后开启验证码，避免脚本连续试密码 by:Leftyer dt:2026-12-15 */
     const markFail = () => {
         if (++failCountRef.current >= captchaThreshold) { setNeedCaptcha(true); requestAnimationFrame(() => captchaRef.current?.refresh()); }
     };
 
-    /** 表单提交：先校验证码，再走宿主登录，成功则落认证态并跳转 */
+    /** 表单提交：先校验证码，再走宿主登录，成功则落认证态并跳转 by:Leftyer dt:2026-12-15 */
     const onFinish = async (values: { username: string; password: string; captcha?: string }) => {
         if (needCaptcha && !captchaRef.current?.verify(values.captcha ?? '')) { message.error('验证码错误'); captchaRef.current?.refresh(); return; }
         setLoading(true);
@@ -132,7 +132,7 @@ export default function LoginView({ boxTitle, appTitle, boxSize = DEFAULT_BOX_SI
     </div>);
 }
 
-/** 判断账号形态，宿主构造登录查询时复用，避免各库正则漂移 */
+/** 判断账号形态，宿主构造登录查询时复用，避免各库正则漂移 by:Leftyer dt:2026-12-15 */
 export const loginAccountKind = (account: string): 'phone' | 'wkNo' | 'accountNo' => {
     if (/^1[3-9]\d{9}$/.test(account)) return 'phone';
     if (/^N\d{4}$/.test(account)) return 'wkNo';

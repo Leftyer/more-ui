@@ -92,7 +92,7 @@ export default function MenuInfoView({ can, categoryTypeMap, getList, add, edit,
     ];
 
     return (<div style={ViewStyle.page}>
-        {/** 查询工具栏 */}
+        {/** 查询工具栏 by:Leftyer dt:2024-08-06 */}
         <Card variant="borderless" style={ViewStyle.toolbarCard}>
             <div style={ViewStyle.toolbar}>
                 <Space wrap><Form form={searchForm} layout="inline" style={ViewStyle.searchFormRow}><Form.Item name="keyword" style={ViewStyle.formItemInline}><Input placeholder="搜索菜单名称" style={ViewStyle.searchInput} size="small" prefix={<SearchOutlined />} allowClear onPressEnter={handleSearch} /></Form.Item><Form.Item name="categoryType" style={ViewStyle.formItemInline}><Select placeholder="菜单类型" style={ViewStyle.filterSelect} size="small" options={toOptions(categoryTypeMap)} allowClear onChange={handleFilter} /></Form.Item><Form.Item name="categoryStatus" style={ViewStyle.formItemInline}><Select placeholder="状态" style={ViewStyle.filterSelect} size="small" options={toOptions(STATUS_MAP)} allowClear onChange={handleFilter} /></Form.Item></Form><Button icon={<SearchOutlined />} size="small" onClick={handleSearch}>查询</Button><Button icon={<ReloadOutlined />} size="small" onClick={handleReset}>重置</Button></Space>
@@ -100,16 +100,16 @@ export default function MenuInfoView({ can, categoryTypeMap, getList, add, edit,
             </div>
         </Card>
 
-        {/** 树形表格 */}
+        {/** 树形表格 by:Leftyer dt:2024-08-06 */}
         <Card variant="borderless" style={ViewStyle.tableCard} title="菜单管理"><Table<MenuTreeNode> virtual size="medium" rowKey="id" columns={columns} dataSource={filteredData} loading={loading} rowSelection={{ selectedRowKeys, onChange: setSelectedRowKeys }} pagination={false} scroll={{ x: 900, y: 560 }} components={{ ExpandIcon: renderExpandIcon }} expandable={{ expandedRowKeys: expandedRowKeys, onExpand: (expanded, record) => { if (expanded) setExpandedRowKeys(prev => [...prev, record.id]); else setExpandedRowKeys(prev => prev.filter(k => k !== record.id)); } }} /></Card>
 
-        {/** 导出弹窗 */}
+        {/** 导出弹窗 by:Leftyer dt:2024-08-06 */}
         <ExportPlugin open={exportOpen} onClose={() => setExportOpen(false)} title="菜单数据" columns={exportColumns} fetchData={fetchExportData} exportFn={exportFn} saveFileBoxFn={saveFileBoxFn} exportAndSaveFn={exportAndSaveFn} />
 
-        {/** 详情弹窗 */}
+        {/** 详情弹窗 by:Leftyer dt:2024-08-06 */}
         <Modal title="菜单详情" open={isDetail} onCancel={closeModal} footer={DetailFooter({ onClose: closeModal })} width={520}>{modalRecord && (<Descriptions column={2} bordered size="small" items={[{ key: 'title', label: '菜单名称', children: modalRecord.title }, { key: 'categoryType', label: '类型', children: renderTag(categoryTypeMap, modalRecord.categoryType) }, { key: 'tag', label: '标识', children: modalRecord.tag }, { key: 'categoryStatus', label: '状态', children: renderTag(STATUS_MAP, modalRecord.categoryStatus) }, { key: 'icon', label: '图标', children: modalRecord.icon }, { key: 'sortOrder', label: '排序', children: modalRecord.sortOrder }, { key: 'parentId', label: '父级ID', span: 2, children: modalRecord.parentId || PLACEHOLDER.EMPTY_TOP }, { key: 'ctime', label: '创建时间', span: 2, children: formatDateTime(modalRecord.ctime) }, { key: 'remark', label: '备注', span: 2, children: modalRecord.remark || PLACEHOLDER.NONE }]} />)}</Modal>
 
-        {/** 新增/编辑弹窗 */}
+        {/** 新增/编辑弹窗 by:Leftyer dt:2024-08-06 */}
         <Modal forceRender title={isAdd ? '新增菜单' : '编辑菜单'} open={isAdd || isEdit} onCancel={closeModal} footer={EditFooter({ onCancel: closeModal, onSubmit: () => void handleSubmit?.(), loading: saving })} width={600} mask={{ closable: false }}>
             <Form form={editForm} layout="vertical">
                 <Row gutter={16}><Col span={12}><Form.Item name="title" label="菜单名称" rules={[{ required: true, message: '请输入菜单名称', whitespace: true }]}><Input placeholder="如 系统管理" /></Form.Item></Col><Col span={12}><Form.Item name="icon" label="图标" rules={[{ required: true, message: '请输入图标', whitespace: true }]}><Input placeholder="如 SettingOutlined" /></Form.Item></Col></Row>

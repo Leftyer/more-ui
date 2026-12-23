@@ -100,7 +100,7 @@ export default function ApprovalFlowView({ can, getPage, getNodeList, save, remo
     ];
 
     return (<div style={ViewStyle.page}>
-        {/** 查询工具栏 */}
+        {/** 查询工具栏 by:Leftyer dt:2024-08-06 */}
         <Card variant="borderless" style={ViewStyle.toolbarCard}>
             <div style={ViewStyle.toolbar}>
                 <Space wrap><Form form={searchForm} layout="inline" style={ViewStyle.searchFormRow}><Form.Item name="keyword" style={ViewStyle.formItemInline}><Input placeholder="审批链名称" style={ViewStyle.searchInput} size="small" prefix={<SearchOutlined />} allowClear onPressEnter={() => handleSearch(loadData)} /></Form.Item><Form.Item name="bizType" style={ViewStyle.formItemInline}><Select placeholder="业务类型" style={ViewStyle.filterSelect} size="small" options={toOptions(BIZ_TYPE_MAP)} allowClear onChange={() => handleSearch(loadData)} /></Form.Item></Form><Button icon={<SearchOutlined />} size="small" onClick={() => handleSearch(loadData)}>查询</Button><Button icon={<ReloadOutlined />} size="small" onClick={() => handleReset(loadData)}>重置</Button></Space>
@@ -108,10 +108,10 @@ export default function ApprovalFlowView({ can, getPage, getNodeList, save, remo
             </div>
         </Card>
 
-        {/** 数据表格 */}
+        {/** 数据表格 by:Leftyer dt:2024-08-06 */}
         <Card variant="borderless" style={ViewStyle.tableCard} title="审批链配置"><Table<ApprovalFlow> size="medium" rowKey="id" columns={columns} dataSource={data} loading={loading} pagination={pagePagination(page, pageSize, total, handlePageChange)} /></Card>
 
-        {/** 新增/编辑弹窗 */}
+        {/** 新增/编辑弹窗 by:Leftyer dt:2024-08-06 */}
         <Modal forceRender title={isAdd ? '新增审批链' : '编辑审批链'} open={isAdd || isEdit} onCancel={closeModal} footer={EditFooter({ onCancel: closeModal, onSubmit: () => void handleSave(), loading: saving })} width={820} mask={{ closable: false }}>
             <Form form={editForm} layout="vertical">
                 <Row gutter={16}>

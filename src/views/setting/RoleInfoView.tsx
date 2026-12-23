@@ -197,22 +197,22 @@ export default function RoleInfoView({ can, accountType, getPage, getList, add, 
     ];
 
     return (<div style={ViewStyle.page}>
-        {/** 查询工具栏 */}
+        {/** 查询工具栏 by:Leftyer dt:2024-08-06 */}
         <Card variant="borderless" style={ViewStyle.toolbarCard}><div style={ViewStyle.toolbar}><Space wrap><Form form={searchForm} layout="inline" style={ViewStyle.searchFormRow}><Form.Item name="keyword" style={ViewStyle.formItemInline}><Input placeholder="搜索角色名称/编码" style={ViewStyle.searchInput} size="small" prefix={<SearchOutlined />} allowClear onPressEnter={onSearch} /></Form.Item></Form><Button icon={<SearchOutlined />} size="small" onClick={onSearch}>查询</Button><Button icon={<ReloadOutlined />} size="small" onClick={onReset}>重置</Button></Space><Space>{can(MENU_TAG.ROLE, ACT_CODE.ADD) && <Button type="primary" icon={<PlusOutlined />} size="small" onClick={() => openModal('add')}>新增角色</Button>}{selectedRowKeys.length > 0 && can(MENU_TAG.ROLE, ACT_CODE.DELETE) && (<Button danger icon={<DeleteOutlined />} size="small" onClick={() => confirmDelete(`确定删除选中的 ${selectedRowKeys.length} 条？`, () => void handleBatchDelete())}>批量删除</Button>)}{can(MENU_TAG.ROLE, ACT_CODE.DOWNLOAD) && <Button icon={<ExportOutlined />} size="small" onClick={() => setExportOpen(true)}>导出</Button>}</Space></div></Card>
 
-        {/** 数据表格 */}
+        {/** 数据表格 by:Leftyer dt:2024-08-06 */}
         <Card variant="borderless" style={ViewStyle.tableCard} title="角色管理"><Table size="medium" rowKey="id" columns={columns} dataSource={data} loading={loading} rowSelection={{ selectedRowKeys, onChange: setSelectedRowKeys, getCheckboxProps: r => ({ disabled: isRoleAdmin(r.roleCode ?? '') }) }} pagination={pagePagination(page, pageSize, total, handlePageChange)} /></Card>
 
-        {/** 导出弹窗 */}
+        {/** 导出弹窗 by:Leftyer dt:2024-08-06 */}
         <ExportPlugin open={exportOpen} onClose={() => setExportOpen(false)} title="角色数据" columns={exportColumns} fetchData={fetchExportData} exportFn={exportFn} saveFileBoxFn={saveFileBoxFn} exportAndSaveFn={exportAndSaveFn} />
 
-        {/** 详情弹窗 */}
+        {/** 详情弹窗 by:Leftyer dt:2024-08-06 */}
         <Modal title="角色详情" open={isDetail} onCancel={closeModal} footer={DetailFooter({ onClose: closeModal })} width={500}>{modalRecord && (<Descriptions column={2} bordered size="small" items={[{ key: 'roleCode', label: '角色编码', children: modalRecord.roleCode }, { key: 'roleName', label: '角色名称', children: modalRecord.roleName }, { key: 'sortOrder', label: '排序', children: modalRecord.sortOrder }, { key: 'ctime', label: '创建时间', children: formatDateTime(modalRecord.ctime) }, { key: 'remark', label: '备注', span: 2, children: modalRecord.remark || PLACEHOLDER.NONE }]} />)}</Modal>
 
-        {/** 新增/编辑弹窗 */}
+        {/** 新增/编辑弹窗 by:Leftyer dt:2024-08-06 */}
         <Modal forceRender title={isAdd ? '新增角色' : '编辑角色'} open={isAdd || isEdit} onCancel={closeModal} footer={EditFooter({ onCancel: closeModal, onSubmit: () => void handleSubmit?.(), loading: saving })} width={600} mask={{ closable: false }}><Form form={editForm} layout="vertical"><Form.Item name="roleCode" label="角色编码" rules={[{ required: true, message: '请输入角色编码', whitespace: true }]}><Input placeholder="如 super_admin" /></Form.Item><Form.Item name="roleName" label="角色名称" rules={[{ required: true, message: '请输入角色名称', whitespace: true }]}><Input placeholder="如 超级管理员" /></Form.Item><Form.Item name="remark" label="备注"><TextArea rows={2} placeholder="可选备注信息" /></Form.Item>{isAdd && (<Alert type="info" showIcon title="新增角色保存后默认拥有全部菜单的查看权限，请在列表点“设权限”按需裁剪。" />)}</Form></Modal>
 
-        {/** 权限设置弹窗 */}
+        {/** 权限设置弹窗 by:Leftyer dt:2024-08-06 */}
         <Modal title={`设置权限 - ${permissionRole?.roleName || ''}`} open={permissionVisible} onCancel={() => setPermissionVisible(false)} onOk={() => void handlePermissionSave()} width={1000} okText="保存" cancelText="取消" confirmLoading={permissionLoading} styles={ViewStyle.bodyStyles(ViewStyle.permModalBody)}>
             <div style={ViewStyle.permStatsBar}><Space><CheckSquareOutlined style={ViewStyle.iconBlue} /><span>已选择权限：</span><Tag color="blue">{permissionStats.total} 项</Tag><Tag color="blue">菜单：{permissionStats.menu}</Tag><Tag color="green">按钮：{permissionStats.button}</Tag></Space></div>
             <div style={ViewStyle.permPanel}>

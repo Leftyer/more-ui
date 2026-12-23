@@ -103,7 +103,7 @@ export default function OrgInfoView({ can, getList, add, edit, remove, batchRemo
     ];
 
     return (<div style={ViewStyle.page}>
-        {/** 查询工具栏 */}
+        {/** 查询工具栏 by:Leftyer dt:2024-08-06 */}
         <Card variant="borderless" style={ViewStyle.toolbarCard}>
             <div style={ViewStyle.toolbar}>
                 <Space wrap><Form form={searchForm} layout="inline" style={ViewStyle.searchFormRow}><Form.Item name="keyword" style={ViewStyle.formItemInline}><Input placeholder="搜索组织名称或编码" style={ViewStyle.searchInput} size="small" prefix={<SearchOutlined />} allowClear onPressEnter={handleSearch} /></Form.Item></Form><Button icon={<SearchOutlined />} size="small" onClick={handleSearch}>查询</Button><Button icon={<ReloadOutlined />} size="small" onClick={handleReset}>重置</Button><Button type="link" size="small" onClick={() => setExpandedRowKeys(collectExpandKeys(filteredData))}>展开全部</Button><Button type="link" size="small" onClick={() => setExpandedRowKeys([])}>折叠全部</Button></Space>
@@ -111,16 +111,16 @@ export default function OrgInfoView({ can, getList, add, edit, remove, batchRemo
             </div>
         </Card>
 
-        {/** 树形表格 */}
+        {/** 树形表格 by:Leftyer dt:2024-08-06 */}
         <Card variant="borderless" style={ViewStyle.tableCard} title="组织管理"><Table<OrgTreeNode> virtual size="medium" rowKey="id" columns={columns} dataSource={filteredData} loading={loading} pagination={false} scroll={{ x: 840, y: 560 }} rowSelection={{ selectedRowKeys, onChange: setSelectedRowKeys, getCheckboxProps: r => ({ disabled: parentIdSet.has(r.id) }) }} components={{ ExpandIcon: renderExpandIcon }} expandable={{ expandedRowKeys, onExpand: (expanded, r) => setExpandedRowKeys(expanded ? [...expandedRowKeys, r.id] : expandedRowKeys.filter(k => k !== r.id)) }} /></Card>
 
-        {/** 导出弹窗 */}
+        {/** 导出弹窗 by:Leftyer dt:2024-08-06 */}
         <ExportPlugin open={exportOpen} onClose={() => setExportOpen(false)} title="组织数据" columns={exportColumns} fetchData={fetchExportData} exportFn={exportFn} saveFileBoxFn={saveFileBoxFn} exportAndSaveFn={exportAndSaveFn} />
 
-        {/** 详情弹窗 */}
+        {/** 详情弹窗 by:Leftyer dt:2024-08-06 */}
         <Modal title="组织详情" open={isDetail} onCancel={closeModal} footer={DetailFooter({ onClose: closeModal })} width={600}>{modalRecord && (<Descriptions column={2} bordered size="small" items={[{ key: 'orgCode', label: '组织编码', children: modalRecord.orgCode }, { key: 'orgName', label: '组织名称', children: modalRecord.orgName }, { key: 'orgLevel', label: '层级', children: (<Tag color="blue">{modalRecord.orgLevel}</Tag>) }, { key: 'parentId', label: '父级', children: getParentName(flatData, modalRecord.parentId) }, { key: 'sortOrder', label: '排序', children: modalRecord.sortOrder }, { key: 'ctime', label: '创建时间', children: formatDateTime(modalRecord.ctime) }, { key: 'remark', label: '备注', span: 2, children: modalRecord.remark || PLACEHOLDER.NONE }]} />)}</Modal>
 
-        {/** 新增/编辑弹窗 */}
+        {/** 新增/编辑弹窗 by:Leftyer dt:2024-08-06 */}
         <Modal forceRender title={isAdd ? '新增组织' : '编辑组织'} open={isAdd || isEdit} onCancel={closeModal} footer={EditFooter({ onCancel: closeModal, onSubmit: () => void handleSubmit?.(), loading: saving })} width={600} mask={{ closable: false }}>
             <Form form={editForm} layout="vertical">
                 <Row gutter={16}><Col span={12}><Form.Item name="orgCode" label="组织编码" rules={[{ required: true, message: '请输入组织编码', whitespace: true }]}><Input placeholder="如 ORG001" /></Form.Item></Col><Col span={12}><Form.Item name="orgName" label="组织名称" rules={[{ required: true, message: '请输入组织名称', whitespace: true }]}><Input placeholder="如 技术研发部" /></Form.Item></Col></Row>

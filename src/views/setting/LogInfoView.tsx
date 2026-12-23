@@ -51,7 +51,7 @@ export default function LogInfoView({ can, getPage, getList, remove, batchRemove
     ];
 
     return (<div style={ViewStyle.page}>
-        {/** 查询工具栏 */}
+        {/** 查询工具栏 by:Leftyer dt:2024-08-06 */}
         <Card variant="borderless" style={ViewStyle.toolbarCard}>
             <div style={ViewStyle.toolbar}>
                 <Form form={searchForm} layout="inline" style={ViewStyle.searchFormRow}><Form.Item name="keyword" style={ViewStyle.formItemInline}><Input placeholder="搜索标题/操作人" style={ViewStyle.searchInput} size="small" prefix={<SearchOutlined />} allowClear onPressEnter={onSearch} /></Form.Item><Form.Item name="logLevel" style={ViewStyle.formItemInline}><Select placeholder="日志级别" style={ViewStyle.filterSelect} size="small" options={toOptions(LEVEL_MAP)} allowClear onChange={onSearch} /></Form.Item><Form.Item name="logType" style={ViewStyle.formItemInline}><Select placeholder="日志类型" style={ViewStyle.filterSelect} size="small" options={toOptions(TYPE_MAP)} allowClear onChange={onSearch} /></Form.Item><Form.Item name="dateRange" style={ViewStyle.formItemInline}><DatePicker.RangePicker size="small" style={ViewStyle.dateRange} placeholder={['开始时间', '结束时间']} onChange={dates => { if (!dates) searchForm.setFieldsValue({ dateRange: null }); onSearch(); }} /></Form.Item></Form>
@@ -59,13 +59,13 @@ export default function LogInfoView({ can, getPage, getList, remove, batchRemove
             </div>
         </Card>
 
-        {/** 数据表格 */}
+        {/** 数据表格 by:Leftyer dt:2024-08-06 */}
         <Card variant="borderless" style={ViewStyle.tableCard} title="日志管理"><Table<LogRecord> size="medium" rowKey="id" columns={columns} dataSource={data} loading={loading} rowSelection={{ selectedRowKeys, onChange: setSelectedRowKeys }} pagination={pagePagination(page, pageSize, total, handlePageChange)} /></Card>
 
-        {/** 导出弹窗 */}
+        {/** 导出弹窗 by:Leftyer dt:2024-08-06 */}
         <ExportPlugin open={exportOpen} onClose={() => setExportOpen(false)} title="日志数据" columns={exportColumns} fetchData={fetchExportData} exportFn={exportFn} saveFileBoxFn={saveFileBoxFn} exportAndSaveFn={exportAndSaveFn} />
 
-        {/** 详情弹窗 */}
+        {/** 详情弹窗 by:Leftyer dt:2024-08-06 */}
         <Modal title="日志详情" open={isDetail} onCancel={closeModal} footer={DetailFooter({ onClose: closeModal })} width={600}>{modalRecord && (<Descriptions column={2} bordered size="small" items={[{ key: 'logTitle', label: '标题', span: 2, children: modalRecord.logTitle }, { key: 'operator', label: '操作人', children: modalRecord.operatorInfo?.accountNo || '-' }, { key: 'logLevel', label: '级别', children: renderTag(LEVEL_MAP, modalRecord.logLevel) }, { key: 'logType', label: '类型', children: renderTag(TYPE_MAP, modalRecord.logType) }, { key: 'ctime', label: '时间', span: 2, children: formatDateTime(modalRecord.ctime) }, { key: 'logDescription', label: '描述', span: 2, children: (<Input.TextArea value={modalRecord.logDescription || '-'} readOnly autoSize={{ minRows: 2, maxRows: 6 }} variant="borderless" style={ViewStyle.logDescArea} />) }]} />)}</Modal>
     </div>);
 }
